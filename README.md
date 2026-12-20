@@ -1,12 +1,17 @@
 # Auto Baseball
 A native Godot 4 baseball management auto-battler, continuing commit `d552d9d8`.
-This is a playable 0.1.0 preview, not a 1.0 release.
+This is a playable 0.1.1 mobile preview, not a 1.0 release.
 
 ## Play
 Open `project.godot` in Godot 4 (verified with 4.8) and press F6 on
-`scenes/clubhouse.tscn`, or F5 to launch the project. Press **Open the draft
-room**, choose your bans and picks or delegate them, then set the lineup and
-tactics. **Play ball** opens live coverage. **Sim to final** uses the exact same
+`scenes/clubhouse.tscn`, or F5 to launch the project. New careers start without operators. Use **Recruit operators**
+and sign a full squad from the opening market, or hire the recommended squad.
+Opening Day requires three starters, a usable bullpen and nine distinct hitters.
+Press **Open the draft
+room**, choose your bans, then draft each position in order: SP, RP, 1B, 2B, 3B, SS, C, LF, CF, RF, DH.
+The operator panel shows each eligible operator’s position rating and fatigue.
+Tap an operator to open their profile without leaving the draft. The lineup
+and tactics scroll separately, with **Play ball** pinned below both panels. **Play ball** opens live coverage. **Sim to final** uses the exact same
 engine in short, frame-budgeted batches. **Open box score** shows inning and
 player totals. After game three, choose how to spend your weekly attention on
 training, marketing or rest. The weekly league distribution helps cover the
@@ -37,8 +42,8 @@ decisions. Use an isolated XDG data directory for throwaway testing.
 ```sh
 export XDG_DATA_HOME="$(mktemp -d)"
 export XDG_CACHE_HOME="$(mktemp -d)"
-for script in tests/test_runner.gd tests/test_match_regression.gd tests/test_draft.gd tests/test_career.gd tests/test_clubhouse.gd; do
-  godot --headless --path . --script "$script" || exit $?
+for script in tests/test_runner.gd tests/test_match_regression.gd tests/test_draft.gd tests/test_career.gd tests/test_clubhouse.gd tests/test_mobile.gd; do
+  XDG_DATA_HOME="$(mktemp -d)" godot --headless --path . --script "$script" || exit $?
 done
 ```
 
@@ -53,7 +58,8 @@ SDK/Java paths in Godot Editor Settings and supply your own release signing
 credentials locally. Import with `godot --headless --path . --editor --import`,
 then run `godot --headless --path . --export-release Android /path/to/Auto-Baseball.apk`.
 The app opens in landscape. The shipped preview
-is offline and does not request network access. No signing material is stored
+is offline and does not request network access. The mobile preview installs
+as a separate app alongside v0.1.0 and cannot see the earlier app’s private save. No signing material is stored
 in this repository. An exported, verified APK is not a device-tested APK.
 
 ### Long simulation
@@ -73,7 +79,8 @@ a rookie-draft pass each year. It does not evaluate every possible strategy.
   population-level calibration.
 - Career uses a six-club domestic league with negotiated operator signings/trades,
   releases and delayed salary charges, a weekly salary cap, and a reverse-order
-  rookie draft that can be passed. Ordinary opponent-only fixtures use a
+  rookie draft that can be passed. Operators develop position capability, not
+  affinity for a particular historical avatar. Ordinary opponent-only fixtures use a
   lighter seeded model. Contract lengths and promises are represented, but a full
   expiring-contract and promised-appearances lifecycle is not implemented.
 - Multiple default-policy careers and a worst-case losing fixture help catch

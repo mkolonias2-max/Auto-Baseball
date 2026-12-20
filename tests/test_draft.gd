@@ -8,7 +8,7 @@ func _initialize() -> void:
 	if not _check(catalog):
 		quit(1)
 		return
-	print("Draft checks passed: 50 unique historical avatars, 250 dated forms, Lincecum peak, 20 legal and reproducible full drafts, and one complete draft-to-match simulation.")
+	print("Draft checks passed: 50 unique historical avatars, 250 dated forms, Lincecum peak, 20 legal and reproducible position-by-position drafts, and one complete draft-to-match simulation.")
 	quit(0)
 
 func _check(catalog: Dictionary) -> bool:
@@ -34,6 +34,19 @@ func _check(catalog: Dictionary) -> bool:
 			return false
 		var moves: int = 0
 		while a.stage != "complete" and moves < 26:
+			if a.stage == "pick":
+				var slot: String = Draft.PICK_ORDER[(moves-4)/2]
+				if a.active_position() != slot or a.available().is_empty():
+					return false
+				for option: Dictionary in a.available():
+					if not slot in option.positions:
+						return false
+				for outsider: Dictionary in a.forms:
+					if not slot in outsider.positions and not a.unavailable.has(outsider.id):
+						var snapshot: Array = a.teams.duplicate(true)
+						if a.apply(outsider.id) or a.teams != snapshot:
+							return false
+						break
 			if not a.auto_pick() or not b.auto_pick() or a.teams != b.teams:
 				return false
 			moves += 1
@@ -48,7 +61,7 @@ func _check(catalog: Dictionary) -> bool:
 			lineup.append(rosters.pitchers[side])
 			lineup.append(rosters.bullpens[side][0])
 			for player: Dictionary in lineup:
-				if drafted.has(player.id) or not player.id in a.teams[side].picks or not player.position in player.positions:
+				if drafted.has(player.id) or not player.id in a.teams[side].picks or not player.position in player.positions or a.assigned_positions.get(player.id) != player.position:
 					return false
 				drafted[player.id] = true
 		if seed_value == 0:

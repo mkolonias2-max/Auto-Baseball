@@ -1,29 +1,21 @@
-Godot 4.8 headless checks, 2026-12-20.
+Auto Baseball 0.1.1 mobile preview, Godot 4.8 headless checks
 
-Five suites:
-Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Smoke: deterministic match fixture passed.
+Match regression: 120 seeded games; 15 extra innings, 15 walk-offs.
+Draft: 20 seeded drafts with identical replay results, SP and RP followed by
+1B, 2B, 3B, SS, C, LF, CF, RF, DH. Ineligible choices do not change state;
+all final assignments match their chosen slot, and a complete match ran.
+Career: start without operators, sign and undo opening signings, reload a
+partial squad, fill all positions within budget, and open the ordinary market
+on Opening Day. Position ratings differ by position, not legend identity.
+Clubhouse: 31 games through actual desktop scene buttons, rookie pass,
+season-two opener, no default debt, and exact reload.
+Mobile layout: checked 1280x720, 1600x720, 1152x648, and 1024x576. Play ball
+stays inside the viewport, both line-up panes scroll, and tactical captions
+do not wrap one character at a time. Operator profiles open from the roster
+and current draft position without advancing the draft. Cold start through
+recruitment, draft, game and final score exercised.
 
-Smoke tests: true
-Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
-
-Match regression: 120 seeded games; extras=15 walk-offs=15 mean total pitches=239.958333333333 failures=0
-Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
-
-Draft checks passed: 50 unique historical avatars, 250 dated forms, Lincecum peak, 20 legal and reproducible full drafts, and one complete draft-to-match simulation.
-Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
-
-Career tests: PASS
-Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
-
-Clubhouse: 31 games through UI including a complete season, rookie pass, season-two opener and exact reload; failures=0
-
-Long-run clubhouse: defaults, no signings/upgrades, explicitly pass on rookies.
-12041: total_games=601 extras=46 runs=6151 pitches=150914 cash=4260 debt=0 rivals=[14, 14, 14, 14, 14] season_wins=[21, 18, 18, 15, 19, 22, 21, 18, 20, 16, 18, 19, 18, 14, 21, 25, 16, 18, 18, 22] champs=["mon", "com", "mon", "riv", "mon", "user", "user", "mon", "user", "mon", "riv", "user", "mon", "com", "user", "user", "mon", "mon", "user", "user"]
-32577: total_games=601 extras=53 runs=6069 pitches=150417 cash=4220 debt=0 rivals=[14, 14, 14, 14, 14] season_wins=[14, 17, 17, 16, 19, 20, 13, 20, 23, 19, 18, 20, 19, 20, 19, 22, 20, 19, 18, 20] champs=["riv", "mon", "riv", "mon", "mon", "mon", "mon", "user", "user", "mon", "mon", "user", "user", "mon", "user", "user", "mon", "riv", "user", "user"]
-93853: total_games=601 extras=52 runs=6250 pitches=150986 cash=4324 debt=0 rivals=[14, 14, 14, 14, 14] season_wins=[15, 12, 18, 19, 15, 20, 21, 16, 22, 19, 22, 24, 16, 20, 20, 19, 24, 25, 19, 20] champs=["iron", "mon", "mon", "mon", "mon", "user", "user", "iron", "user", "mon", "user", "user", "mon", "user", "user", "user", "user", "user", "mon", "user"]
-
-Seed count: 3. 20 full seasons per seed plus next opener, 1,803 managed games, 151 extras.
-All leagues use a reduced model for AI vs AI games. These results do not establish parity, historical calibration, or exhaustive coverage of roster decisions.
-
-Android ARM64 preview: signed APK, API 24+, target 36; verified APK ZIP CRC, signatures v2/v3 and 16 KiB zip alignment. The actual APK pack passed a 31-game desktop-hosted check, with exact save/reload; no Android runtime or devices were available.
-APK SHA-256: 8ed65510f2b6c84698a05589d6f59a89203b2cd48eb81b95a31c14b00ecdcda5
+The v0.1.0 checkpoint previously passed three 20-season default-policy runs.
+Current 0.1.1 coverage is as above, not a new longitudinal calibration.
+No Android hardware execution or physical swipe test.

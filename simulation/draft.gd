@@ -2,6 +2,7 @@ extends RefCounted
 
 const HITTER_SLOTS: Array[String] = ["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"]
 const POSITIONS: Array[String] = ["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH", "SP", "RP"]
+const PICK_ORDER: Array[String] = ["SP", "RP", "1B", "2B", "3B", "SS", "C", "LF", "CF", "RF", "DH"]
 const SIDES: int = 2
 const BANS_PER_SIDE: int = 2
 
@@ -14,6 +15,7 @@ var first_team: int = 0
 var last_error: String = ""
 var index: Dictionary = {}
 var unavailable: Dictionary = {}
+var assigned_positions: Dictionary = {}
 var turns: int = 0
 var rival_meta: Dictionary = {}
 
@@ -31,33 +33,58 @@ func _init(catalog: Dictionary, match_seed: int, opponent_priorities: Dictionary
 		forms.append(player)
 		index[player.id] = player
 
-## Return all avatars not banned or selected. apply() enforces lineup feasibility.
+## Position currently being filled by both teams. The bans remain pool-wide.
+func active_position() -> String:
+	return PICK_ORDER[turns / SIDES] if stage == "pick" else ""
+
+## Only list cards that fit this slot and still leave a legal finish.
 func available() -> Array[Dictionary]:
 	var pool: Array[Dictionary] = []
 	if stage == "complete":
 		return pool
+	var position: String = active_position()
 	for player: Dictionary in forms:
-		if not unavailable.has(player.id):
+		var id: String = player.id
+		if unavailable.has(id) or (position != "" and not position in player.positions):
+			continue
+		_put_move(id, position)
+		var feasible: bool = not _assign().is_empty()
+		_undo_move(id, position)
+		if feasible:
 			pool.append(player)
 	return pool
 
-## Apply the active side's ban or pick. Failed decisions are atomic.
+## Apply the active side's ban or position pick. Failed decisions are atomic.
 func apply(id: String) -> bool:
 	last_error = ""
 	if stage == "complete" or not index.has(id) or unavailable.has(id):
 		last_error = "That avatar is no longer available."
 		return false
-	var kind: String = "bans" if stage == "ban" else "picks"
-	teams[current_team][kind].append(id)
-	unavailable[id] = true
+	var position: String = active_position()
+	if position != "" and not position in index[id].positions:
+		last_error = "Choose a player eligible at %s." % position
+		return false
+	_put_move(id, position)
 	if _assign().is_empty():
-		teams[current_team][kind].pop_back()
-		unavailable.erase(id)
+		_undo_move(id, position)
 		last_error = "That move would leave one side without a legal lineup."
 		return false
 	turns += 1
 	_next()
 	return true
+
+func _put_move(id: String, position: String) -> void:
+	var kind: String = "bans" if position == "" else "picks"
+	teams[current_team][kind].append(id)
+	unavailable[id] = true
+	if position != "":
+		assigned_positions[id] = position
+
+func _undo_move(id: String, position: String) -> void:
+	var kind: String = "bans" if position == "" else "picks"
+	teams[current_team][kind].pop_back()
+	unavailable.erase(id)
+	assigned_positions.erase(id)
 
 ## Play a deterministic AI turn, valuing player skill and scarce positions.
 func auto_pick() -> bool:
@@ -147,8 +174,9 @@ func _augment(id: String, pick_owner: Dictionary, slots: Array, seen: Dictionary
 	for slot: int in range(slots.size()):
 		if seen.has(slot) or not POSITIONS[slot % POSITIONS.size()] in allowed:
 			continue
-		if pick_owner.has(id) and int(slot / float(POSITIONS.size())) != int(pick_owner[id]):
-			continue
+		if pick_owner.has(id):
+			if int(slot / float(POSITIONS.size())) != int(pick_owner[id]) or assigned_positions[id] != POSITIONS[slot % POSITIONS.size()]:
+				continue
 		seen[slot] = true
 		var previous: String = slots[slot]
 		if previous == "" or _augment(previous, pick_owner, slots, seen):

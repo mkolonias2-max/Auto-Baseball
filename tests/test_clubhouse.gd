@@ -35,6 +35,10 @@ func _exercise() -> void:
 	if not seed_override.is_empty():
 		app.set("session_seed", int(seed_override))
 	root.add_child(app)
+	_require(app.get("career").state.operators.is_empty(), "Fresh career begins with zero operators")
+	if not _press("Recruit operators") or not _press("Recruit recommended squad · $143/week"):
+		quit(1)
+		return
 	for label: String in ["Standings","Back to clubhouse","Operator market","Trade proposal","Back to market","Release operator","Back to market","Back to clubhouse"]:
 		if not _press(label):
 			quit(1)

@@ -6,11 +6,22 @@ var failures: int = 0
 
 func _initialize() -> void:
 	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/career_rules.json"))
-	var career = Career.new(rules, 9223372036854)
+	var career = Career.new(rules, 9223372036854, false)
+	test_opening_recruitment(rules)
 	test_market_and_schedule(rules)
 	test_default_economy(rules)
 	var seed: int = career.next_game_seed()
 	var avatar: Dictionary = {"id":"historical", "velocity": 95, "movement": 93}
+	var same_operator: Dictionary = career.state.operators.p1
+	var starter_form: Dictionary = {"id":"first", "position":"SP", "velocity":70}
+	var relief_form: Dictionary = {"id":"second", "position":"RP", "velocity":70}
+	var rated_sp: Dictionary = career.bind_avatar(starter_form,"p1",true)
+	var rated_rp: Dictionary = career.bind_avatar(relief_form,"p1",true)
+	check(career.position_rating(same_operator,"SS") == 0, "unqualified positions have no rating")
+	check(rated_sp.operator_position_rating == career.position_rating(same_operator,"SP"), "SP rating drives starter skills")
+	check(rated_rp.operator_position_rating == career.position_rating(same_operator,"RP") and rated_sp.velocity != rated_rp.velocity, "the same operator can perform differently across positions")
+	starter_form.id = "different_legend"
+	check(career.bind_avatar(starter_form,"p1",true).velocity == rated_sp.velocity, "legend ID does not change operator positional contribution")
 	check(career.starter_options().size() == 3, "three fictional starters")
 	check(not career.record_game("p4", false), "reliever cannot start")
 	check(not career.record_game("p1", true, {"p1": 15}), "starter cannot count twice as reliever")
@@ -29,7 +40,7 @@ func _initialize() -> void:
 	check(career.state.operators.p4.fatigue == 0 and career.state.operators.p4.xp > 9, "rest and development applied")
 	check(career.state.facilities.training.weeks_left == 1, "construction takes multiple weeks")
 	check(career.save_to(SAVE_PATH) == OK and career.save_to(SAVE_PATH) == OK, "save replaces existing")
-	var restored = Career.new(rules, 2)
+	var restored = Career.new(rules, 2, false)
 	check(restored.load_from(SAVE_PATH) == OK and restored.next_game_seed() == career.next_game_seed() and restored.state == career.state and JSON.stringify(restored.state, "", false, true) == JSON.stringify(career.state, "", false, true), "career restores exactly including seed")
 	for week: int in range(int(rules.series_per_season) - 1):
 		for id: String in ["p1", "p2", "p3"]:
@@ -53,7 +64,7 @@ func check(condition: bool, message: String) -> void:
 		printerr("FAIL: ", message)
 
 func test_market_and_schedule(rules: Dictionary) -> void:
-	var career = Career.new(rules, 47)
+	var career = Career.new(rules, 47, false)
 	var repeats: Dictionary = {}
 	for round: Array in career.state.schedule:
 		var team_seen: Dictionary = {}
@@ -66,7 +77,7 @@ func test_market_and_schedule(rules: Dictionary) -> void:
 		check(team_seen.size() == 6, "all clubs scheduled")
 	check(repeats.size() == 30, "double round robin has distinct venues")
 	var market_snapshot: Array = career.state.market.duplicate(true)
-	var same = Career.new(rules, 47)
+	var same = Career.new(rules, 47, false)
 	check(same.state.market == market_snapshot, "repeatable seeded market")
 	var pick: Dictionary = career.state.market[0]
 	check(career.negotiate_sign(pick.id, 0).status == "countered", "low salary prompts a counter")
@@ -92,7 +103,7 @@ func test_market_and_schedule(rules: Dictionary) -> void:
 	check(career.state.dead_salary.is_empty() or career.state.dead_salary[0].games == 2, "salary owed paid over specified games")
 
 func test_default_economy(rules: Dictionary) -> void:
-	var career = Career.new(rules, 12041)
+	var career = Career.new(rules, 12041, false)
 	var opening: int = career.state.cash
 	for week: int in range(int(rules.series_per_season) * 20):
 		for starter: String in ["p1", "p2", "p3"]:
@@ -104,9 +115,28 @@ func test_default_economy(rules: Dictionary) -> void:
 		for pool: Array in career.state.rivals.values():
 			check(pool.size() <= int(rules.market.rival_trade_roster_limit), "rival trade rosters cannot grow without bound")
 	check(career.state.cash > opening and career.state.season == 21, "20 default seasons without buying upgrades or expanding payroll")
-	var reckless = Career.new(rules, 1024)
+	var reckless = Career.new(rules, 1024, false)
 	for week: int in range(int(rules.series_per_season)):
 		for starter: String in ["p1", "p2", "p3"]:
 			check(reckless.record_game(starter, false), "zero-marketing fixture records three losses")
 		check(reckless.allocate_week(6, 0, 4), "zero-marketing allocation remains legal")
 	check(reckless.state.cash < opening, "neglecting marketing still has a cost")
+
+func test_opening_recruitment(rules: Dictionary) -> void:
+	var start = Career.new(rules, 12041)
+	check(start.state.operators.is_empty() and not start.opening_blockers().is_empty(), "zero operators and a blocked opening")
+	check(not start.record_game("p1", true) and not start.refresh_market(), "no game before recruiting; preserve starting pool")
+	check(start.state.market.size() == 28, "opening pool has alternatives for every role")
+	var path: String = "user://recruitment-test.json"
+	check(start.negotiate_sign("p1",13).status == "accepted", "manual recruitment")
+	check(start.release_operator("p1").status == "accepted" and start.state.operators.is_empty(), "undo a partial squad signing")
+	check(start.negotiate_sign("p1",13).status == "accepted", "released candidate can be rehired")
+	check(start.save_to(path) == OK, "save partial onboarding")
+	var reload = Career.new(rules, 11)
+	check(reload.load_from(path) == OK and reload.state == start.state, "partial onboarding reload")
+	for row: Dictionary in rules.operators:
+		if row.id != "p1":
+			check(reload.negotiate_sign(row.id, int(row.salary)).status == "accepted", "all positions can be signed before a game")
+	check(reload.opening_blockers().is_empty() and reload.weekly_payroll() == 143, "complete affordable opening squad")
+	check(reload.record_game("p1",true) and not reload.recruitment_open(), "Opening Day reverts to normal market limits")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

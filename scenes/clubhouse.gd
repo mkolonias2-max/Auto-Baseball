@@ -4,12 +4,15 @@ const Core = preload("res://simulation/match_engine.gd")
 const Diamond = preload("res://scenes/diamond.gd")
 const Draft = preload("res://simulation/draft.gd")
 const Career = preload("res://simulation/career.gd")
-const BG = Color("#132721")
+const BG = Color("#0a1c17")
+const PANEL = Color("#153329")
+const MINT = Color("#a9cdb6")
 const PAPER = Color("#f5ead1")
 const GOLD = Color("#edb26c")
 var shell: VBoxContainer
 var top: Label
 var view: VBoxContainer
+var profile_overlay: Control
 var draft: RefCounted
 var engine: RefCounted
 var catalog: Dictionary
@@ -29,6 +32,7 @@ var starter_id: String
 var relief_id: String
 var relief_avatar_id: String
 var draft_notice: Label
+const POSITION_NAMES: Dictionary = {"SP":"Starting pitcher","RP":"Relief pitcher","1B":"First base","2B":"Second base","3B":"Third base","SS":"Shortstop","C":"Catcher","LF":"Left field","CF":"Center field","RF":"Right field","DH":"Designated hitter"}
 var play_detail: Label
 var offer_message: String = ""
 var managed_side: int = 1
@@ -40,6 +44,7 @@ func _ready() -> void:
 	rules = _read("rules")
 	career = Career.new(_read("career_rules"),session_seed)
 	career.load_from()
+	theme = _club_theme()
 	var background := ColorRect.new()
 	background.color = BG
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -50,14 +55,52 @@ func _ready() -> void:
 		margin.add_theme_constant_override("margin_"+edge,20)
 	add_child(margin)
 	shell = VBoxContainer.new()
-	shell.add_theme_constant_override("separation",10)
+	shell.add_theme_constant_override("separation",14)
 	margin.add_child(shell)
-	top = _label(shell,"",29)
+	top = _label(shell,"",32)
 	view = VBoxContainer.new()
 	view.add_theme_constant_override("separation",8)
 	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	shell.add_child(view)
 	_menu()
+
+func _surface(fill: Color, edge: Color, radius: int = 12) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = edge
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(radius)
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	return style
+
+func _club_theme() -> Theme:
+	var skin := Theme.new()
+	skin.default_font_size = 22
+	for type: String in ["Button","OptionButton"]:
+		skin.set_stylebox("normal",type,_surface(PANEL,Color("#305647")))
+		skin.set_stylebox("hover",type,_surface(Color("#21473a"),Color("#638b71")))
+		skin.set_stylebox("pressed",type,_surface(Color("#2e5a48"),GOLD))
+		skin.set_stylebox("disabled",type,_surface(Color("#132923"),Color("#234035")))
+		skin.set_color("font_color",type,PAPER)
+		skin.set_color("font_pressed_color",type,PAPER)
+	skin.set_stylebox("panel","PanelContainer",_surface(PANEL,Color("#305647"),18))
+	skin.set_constant("separation","VBoxContainer",10)
+	skin.set_constant("separation","HBoxContainer",12)
+	skin.set_constant("h_separation","GridContainer",10)
+	skin.set_constant("v_separation","GridContainer",10)
+	return skin
+
+func _highlight(button: Button) -> Button:
+	button.add_theme_stylebox_override("normal",_surface(GOLD,GOLD))
+	button.add_theme_stylebox_override("hover",_surface(Color("#ffd28c"),GOLD))
+	button.add_theme_stylebox_override("pressed",_surface(Color("#d09851"),GOLD))
+	for key: String in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
+		button.add_theme_color_override(key,BG)
+	button.custom_minimum_size.y = 62
+	return button
 
 func _read(name: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://data/"+name+".json"))
@@ -72,7 +115,8 @@ func _label(parent: Control, value: String, size_px: int = 19) -> Label:
 	var label := Label.new()
 	label.text = value
 	label.modulate = PAPER
-	label.add_theme_font_size_override("font_size",size_px)
+	label.add_theme_font_size_override("font_size",maxi(size_px,21))
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parent.add_child(label)
 	return label
@@ -80,8 +124,9 @@ func _label(parent: Control, value: String, size_px: int = 19) -> Label:
 func _button(parent: Control, value: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = value
-	button.custom_minimum_size = Vector2(102,46)
-	button.add_theme_font_size_override("font_size",18)
+	button.custom_minimum_size = Vector2(112,54)
+	button.add_theme_font_size_override("font_size",22)
+	button.clip_text = true
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
@@ -91,6 +136,9 @@ func _scroll(parent: Control) -> VBoxContainer:
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.scroll_deadzone = 14
+	scroll.follow_focus = true
 	parent.add_child(scroll)
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -99,21 +147,30 @@ func _scroll(parent: Control) -> VBoxContainer:
 
 func _menu() -> void:
 	_reset("AUTO BASEBALL   /   CLUBHOUSE")
-	_label(view,"You manage the club. Your competitors operate the legends.",25)
-	_label(view,"Season %d · Series %d · %d–%d · Cash $%d" % [career.state.season,career.state.series,career.state.wins,career.state.losses,career.state.cash])
+	var content: VBoxContainer = _scroll(view)
+	var hero := PanelContainer.new()
+	content.add_child(hero)
+	var summary := VBoxContainer.new()
+	hero.add_child(summary)
+	_label(summary,"HARBOUR ACES",34)
+	_label(summary,"Season %d   /   Series %d       %d W  ·  %d L       CASH  $%d" % [career.state.season,career.state.series,career.state.wins,career.state.losses,career.state.cash],22).modulate = MINT
 	_set_fixture()
-	_label(view,"%s at %s · %s" % [club_names[0],club_names[1],"Game "+str(career.state.game) if not career.awaiting_week() else "series complete"])
+	_label(summary,"%s at %s · %s" % [club_names[0],club_names[1],"Game "+str(int(career.state.game)) if not career.awaiting_week() else "Series complete"],26)
+	var nav := HBoxContainer.new()
+	content.add_child(nav)
+	for item: Array in [["Standings",_standings],["Operator roster",_roster],["Operator market",_market]]:
+		var nav_btn: Button = _button(nav,item[0],item[1])
+		nav_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if "user" in career.state.rookie_order:
-		_button(view,"Rookie draft decision",_rookies)
-		return
-	if career.awaiting_week():
-		_button(view,"Weekly management",_week)
-		_button(view,"Operator market",_market)
-		return
-	_button(view,"Standings",_standings)
-	_button(view,"Operator market",_market)
-	_label(view,"Scout this game's historical season forms, ban a threat, and draft the batting order and pitching staff. Then watch your decisions play out over nine innings.")
-	_button(view,"Open the draft room",_open_draft)
+		_highlight(_button(view,"Rookie draft decision",_rookies))
+	elif career.awaiting_week():
+		_highlight(_button(view,"Weekly management",_week))
+	elif career.recruitment_open() and not career.opening_blockers().is_empty():
+		_label(content,"Build your squad before Opening Day. Still needed: " + "; ".join(career.opening_blockers()) + ".",22)
+		_highlight(_button(view,"Recruit operators",_market))
+	else:
+		_label(content,"Scout the opponent, draft a legend for each position, then send your lineup out to play.",22)
+		_highlight(_button(view,"Open the draft room",_open_draft))
 
 func _set_fixture() -> void:
 	var away_id: String = ""
@@ -126,6 +183,9 @@ func _set_fixture() -> void:
 	club_names[1-managed_side] = str(career.opponent().get("name","Visitors"))
 
 func _open_draft() -> void:
+	if career.recruitment_open() and not career.opening_blockers().is_empty():
+		_market()
+		return
 	session_seed = career.next_game_seed()
 	draft = Draft.new(catalog,session_seed,career.rules.get("meta_weights",{}).get(career.state.meta,{}))
 	_render_draft()
@@ -138,7 +198,10 @@ func _render_draft() -> void:
 		_lineup()
 		return
 	_reset("AUTO BASEBALL   /   DRAFT ROOM")
-	_label(view,"Seed %d  ·  %s  ·  Opposition: %d picked  ·  You: %d picked" % [session_seed,"Ban a legend" if draft.stage == "ban" else "Draft your side",draft.teams[0].picks.size(),draft.teams[1].picks.size()])
+	var position: String = draft.active_position()
+	var stage_title: String = "Pool-wide bans" if position == "" else "%02d / 11   %s · %s" % [Draft.PICK_ORDER.find(position)+1, position, POSITION_NAMES[position]]
+	_label(view,stage_title,30)
+	_label(view,"You %d / 11  ·  Opposition %d / 11" % [draft.teams[1].picks.size(),draft.teams[0].picks.size()],21).modulate = MINT
 	var nav := HBoxContainer.new()
 	view.add_child(nav)
 	_button(nav,"Auto this turn",func() -> void:
@@ -149,63 +212,89 @@ func _render_draft() -> void:
 		while draft.stage != "complete" and limit > 0 and draft.auto_pick():
 			limit -= 1
 		_render_draft())
-	draft_notice = _label(view,"Opponent picks automatically. The same form is available to both sides.",16)
-	var scroll: VBoxContainer = _scroll(view)
+	draft_notice = _label(view,"A ban removes that legend for both clubs." if position == "" else "Pick an eligible player. Your selection stays at this position.",21)
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	view.add_child(body)
+	var scroll: VBoxContainer = _scroll(body)
 	var grid := GridContainer.new()
-	grid.columns = 3
+	grid.columns = 2 if position != "" else 3
 	scroll.add_child(grid)
 	for f: Dictionary in draft.available():
-		var card := _button(grid,"%s · %s\n%s  ·  %s" % [f.name,str(f.year)," / ".join(f.positions),_card_stats(f)],func() -> void:
+		var card := _button(grid,"%s · %s\n%s  ·  %s" % [f.name,str(int(f.year))," / ".join(f.positions),_card_stats(f)],func() -> void:
 			if draft.apply(f.id):
 				_render_draft()
 			else:
 				draft_notice.text = draft.last_error)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size.y = 76
+	if position != "":
+		var operator_panel: VBoxContainer = _scroll(body)
+		operator_panel.get_parent().size_flags_stretch_ratio = 0.62
+		_label(operator_panel,"OPERATORS · " + position,26).modulate = MINT
+		_label(operator_panel,"Position rating / fatigue. Tap for full profile.",21)
+		var ratings: Array = career.state.operators.values().filter(func(op: Dictionary) -> bool:
+			return position in op.roles and (position != "SP" or not op.id in career.state.started_this_series))
+		ratings.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
+			return career.position_rating(a,position) - float(a.fatigue) * 0.12 > career.position_rating(b,position) - float(b.fatigue) * 0.12)
+		for op: Dictionary in ratings:
+			var card: Button = _button(operator_panel,"%s   ·   %d   /   %.0f" % [op.name,career.position_rating(op,position),op.fatigue],func() -> void: _show_operator(op))
+			card.alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 func _card_stats(player: Dictionary) -> String:
 	if "SP" in player.positions or "RP" in player.positions:
 		return "VEL %d / CTL %d" % [player.velocity,player.control]
 	return "CON %d / PWR %d" % [player.contact,player.power]
 
-func _choices(parent: Control, title: String, values: Array, current: int, change: Callable) -> void:
+func _choices(parent: Control, title: String, values: Array, current: int, change: Callable) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	parent.add_child(row)
-	_label(row,title)
+	var caption: Label = _label(row,title,22)
+	caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+	caption.custom_minimum_size.x = 174
 	var options := OptionButton.new()
-	options.custom_minimum_size = Vector2(225,45)
+	options.fit_to_longest_item = false
+	options.clip_text = true
+	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	options.custom_minimum_size = Vector2(150,54)
 	for item: Variant in values:
 		options.add_item(str(item))
 	options.select(current)
 	options.item_selected.connect(change)
 	row.add_child(options)
+	return row
 
 func _lineup() -> void:
 	_reset("AUTO BASEBALL   /   SCOUT & SET THE ORDER")
 	var m: Dictionary = draft.matchup()
 	if batting_spots.is_empty():
 		batting_spots = m.home.duplicate()
-	_label(view,"Opposing starter: %s (%s)  ·  Velocity %d  ·  Control %d  ·  Movement %d" % [m.pitchers[0].name,str(m.pitchers[0].year),m.pitchers[0].velocity,m.pitchers[0].control,m.pitchers[0].movement])
+	_label(view,"Opposing starter: %s (%s)  ·  Velocity %d  ·  Control %d  ·  Movement %d" % [m.pitchers[0].name,str(int(m.pitchers[0].year)),m.pitchers[0].velocity,m.pitchers[0].control,m.pitchers[0].movement])
 	var active_synergies: Array[String] = _synergies()
 	_label(view,"Lineup synergies: " + ("none yet" if active_synergies.is_empty() else ", ".join(active_synergies)),17)
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	view.add_child(body)
 	var order_box: VBoxContainer = _scroll(body)
+	_label(order_box,"BATTING ORDER",25).modulate = MINT
 	for i: int in range(batting_spots.size()):
 		var h: Dictionary = batting_spots[i]
 		var row := HBoxContainer.new()
 		order_box.add_child(row)
-		var title: Label = _label(row,"%d  %-4s  %s" % [i+1,h.get("position",""),h.name],17)
+		var title: Button = _button(row,"%d  %-4s  %s" % [i+1,h.get("position",""),h.name],func() -> void:
+			var id: String = career.field_operator(str(h.position))
+			if career.state.operators.has(id):
+				_show_operator(career.state.operators[id]))
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		if i > 0:
 			_button(row,"Move up",func() -> void:
 				var previous: Dictionary = batting_spots[i-1]
 				batting_spots[i-1] = batting_spots[i]
 				batting_spots[i] = previous
 				_lineup())
-	var plan := VBoxContainer.new()
-	plan.custom_minimum_size.x = 510
-	body.add_child(plan)
+	var plan: VBoxContainer = _scroll(body)
+	_label(plan,"PITCHING & TACTICS",25).modulate = MINT
 	_label(plan,"Avatars: %s starts · %s in relief" % [m.pitchers[1].name,m.bullpens[1][0].name])
 	var starters: Array = career.starter_options()
 	var starter_names: Array = []
@@ -216,9 +305,10 @@ func _lineup() -> void:
 		if op.id == starter_id:
 			selected = i
 	starter_id = starters[selected].id
-	_choices(plan,"Starter operator",starter_names,selected,func(index: int) -> void:
+	var starter_row: HBoxContainer = _choices(plan,"Starter operator",starter_names,selected,func(index: int) -> void:
 		starter_id = starters[index].id
 		_lineup())
+	_button(starter_row,"Profile",func() -> void: _show_operator(career.state.operators[starter_id]))
 	var reliefs: Array = career.bullpen_options(starter_id)
 	if not reliefs.is_empty():
 		var relief_names: Array = []
@@ -229,7 +319,8 @@ func _lineup() -> void:
 			if op.id == relief_id:
 				relief_selected = i
 		relief_id = reliefs[relief_selected].id
-		_choices(plan,"Relief operator",relief_names,relief_selected,func(index: int) -> void: relief_id = reliefs[index].id)
+		var relief_row: HBoxContainer = _choices(plan,"Relief operator",relief_names,relief_selected,func(index: int) -> void: relief_id = reliefs[index].id)
+		_button(relief_row,"Profile",func() -> void: _show_operator(career.state.operators[relief_id]))
 	else:
 		relief_id = ""
 	var keys: Array = ["batting","pitching","running"]
@@ -238,7 +329,7 @@ func _lineup() -> void:
 		_choices(plan,str(keys[i]).capitalize(),choices,choices.find(strategy[i]),func(index: int) -> void: strategy[i] = choices[index])
 	var hooks: Array = [60,70,78,90,105]
 	_choices(plan,"Starter hook",hooks,hooks.find(hook),func(index: int) -> void: hook = hooks[index])
-	_button(plan,"Play ball",_play)
+	_highlight(_button(view,"Play ball",_play))
 
 func _synergies() -> Array[String]:
 	var active: Array[String] = []
@@ -425,6 +516,49 @@ func _standings() -> void:
 		_label(view,"Previous champion: %s" % names.get(previous.get("champion",""),"—"))
 	_button(view,"Back to clubhouse",_menu)
 
+func _roster() -> void:
+	_reset("AUTO BASEBALL   /   OPERATOR ROSTER")
+	_label(view,"Select an operator to see their position ratings.",22)
+	var content: VBoxContainer = _scroll(view)
+	for op: Dictionary in career.state.operators.values():
+		var tags: Array[String] = []
+		for role: String in op.roles:
+			tags.append("%s %d" % [role,career.position_rating(op, role)])
+		var row: Button = _button(content,"%s    ·    %s    ·    L%d" % [op.name,"  /  ".join(tags),int(op.level)],func() -> void: _show_operator(op))
+		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_button(view,"Back to clubhouse",_menu)
+
+func _show_operator(op: Dictionary) -> void:
+	if is_instance_valid(profile_overlay):
+		return
+	var shade := ColorRect.new()
+	shade.color = Color(0.03,0.07,0.05,0.90)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	profile_overlay = shade
+	add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(690,410)
+	center.add_child(panel)
+	var sheet := VBoxContainer.new()
+	panel.add_child(sheet)
+	_label(sheet,"OPERATOR PROFILE",22).modulate = MINT
+	_label(sheet,op.name,34)
+	_label(sheet,"Age %d    ·    Level %d    ·    %d XP    ·    Aptitude %d" % [int(op.age),int(op.level),int(op.xp),int(op.aptitude)],22)
+	_label(sheet,"Fatigue %.1f / 100    ·    Weekly wage $%d    ·    Deal term %d yr" % [float(op.fatigue),int(op.salary),int(op.contract_years)],21)
+	_label(sheet,"POSITION CAPABILITY",23).modulate = MINT
+	var ratings: Array[String] = []
+	for role: String in op.roles:
+		ratings.append("%s %d" % [role,career.position_rating(op,role)])
+	_label(sheet,"    ·    ".join(ratings),30)
+	_label(sheet,"Position skill follows the operator, regardless of drafted legend.",21).modulate = MINT
+	_highlight(_button(sheet,"Close profile",func() -> void:
+		profile_overlay.queue_free()
+		profile_overlay = null))
+
 func _operator_names(rows: Array) -> Array:
 	var entries: Array = []
 	for row: Dictionary in rows:
@@ -435,7 +569,11 @@ func _market() -> void:
 	_reset("AUTO BASEBALL   /   OPERATOR MARKET")
 	_label(view,"Cash $%d  ·  Weekly payroll $%d / $%d" % [career.state.cash,career.weekly_payroll(),career.rules.market.salary_cap],22)
 	var a: Dictionary = career.state.market_actions
-	_label(view,"Actions left this series: %d sign · %d trade · %d release · %d refresh" % [a.sign,a.trade,a.release,a.refresh],17)
+	if career.recruitment_open():
+		var blockers: Array = career.opening_blockers()
+		_label(view,"OPENING RECRUITMENT   /   " + ("Eligible for Opening Day" if blockers.is_empty() else "; ".join(blockers)),22)
+	else:
+		_label(view,"Actions left this series: %d sign · %d trade · %d release · %d refresh" % [a.sign,a.trade,a.release,a.refresh],17)
 	_label(view,offer_message if offer_message != "" else "Sign, trade or release fictional operators. Historical avatars are always drafted at the park.",17)
 	var nav := HBoxContainer.new()
 	view.add_child(nav)
@@ -445,12 +583,19 @@ func _market() -> void:
 	var refresh: Button = _button(nav,"Refresh · $%d" % career.rules.market.refresh_cost,func() -> void:
 		offer_message = "Market refreshed." if career.refresh_market() else "Refresh not available."
 		_market())
-	refresh.disabled = a.refresh == 0 or int(career.state.cash) < int(career.rules.market.refresh_cost)
+	refresh.disabled = career.recruitment_open() or a.refresh == 0 or int(career.state.cash) < int(career.rules.market.refresh_cost)
+	if career.recruitment_open() and career.state.operators.is_empty():
+		_highlight(_button(view,"Recruit recommended squad · $143/week",func() -> void:
+			if career.recruit_recommended_squad():
+				_save()
+				_menu()))
 	var scroll: VBoxContainer = _scroll(view)
 	for row: Dictionary in career.state.market:
 		var slot := HBoxContainer.new()
 		scroll.add_child(slot)
-		_label(slot,"%s (%s) · Age %d" % [row.name,"/".join(row.roles),row.age],19).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var profile: Button = _button(slot,"%s  ·  %s  ·  Age %d" % [row.name,"/".join(row.roles),row.age],func() -> void: _show_operator(row))
+		profile.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		profile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_button(slot,"Offer $%d" % row.salary,func() -> void: _sign_offer(row,0))
 
 func _sign_offer(operator: Dictionary, playing: int) -> void:
@@ -546,8 +691,9 @@ func _rookies() -> void:
 	_reset("AUTO BASEBALL   /   ANNUAL ROOKIE DRAFT")
 	_label(view,"The draft runs in reverse standings order. Draft one fictional operator, or pass.",20)
 	var message: Label = _label(view,"")
+	var offers: VBoxContainer = _scroll(view)
 	for row: Dictionary in career.state.rookie_pool:
-		_button(view,"%s · %s · $%d" % [row.name,"/".join(row.roles),row.salary],func() -> void:
+		_button(offers,"%s · %s · $%d" % [row.name,"/".join(row.roles),row.salary],func() -> void:
 			if career.resolve_rookie(row.id):
 				_save()
 				_menu()

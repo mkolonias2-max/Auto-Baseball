@@ -12,7 +12,7 @@ var rules: Dictionary
 var state: Dictionary
 
 ## Create a standalone serializable career with a fixed seed and a fictional operator roster.
-func _init(config: Dictionary, seed_value: int) -> void:
+func _init(config: Dictionary, seed_value: int, empty_start: bool = true) -> void:
 	rules = config.duplicate(true)
 	var ops: Dictionary = {}
 	for row: Dictionary in rules.operators:
@@ -25,7 +25,7 @@ func _init(config: Dictionary, seed_value: int) -> void:
 		facilities[key] = {"level": 0, "weeks_left": 0}
 	state = {
 		"schema": SCHEMA, "seed": str(seed_value), "season": 1, "series": 1, "game": 1,
-		"wins": 0, "losses": 0, "cash": int(rules.starting_cash), "debt": 0, "operators": ops,
+		"wins": 0, "losses": 0, "cash": int(rules.starting_cash), "debt": 0, "operators": {} if empty_start else ops, "opening_recruitment": empty_start,
 		"started_this_series": [], "facilities": facilities, "season_history": [], "results": [],
 		"career_day": 0, "market": [], "market_serial": 0, "market_actions": {}, "cooldown": [],
 		"dead_salary": [], "rivals": {}, "rookie_pool": [], "rookie_order": [], "meta": "balanced",
@@ -37,6 +37,18 @@ func _init(config: Dictionary, seed_value: int) -> void:
 	for team: Dictionary in rules.league:
 		if team.id != "user":
 			state.rivals[team.id] = Market.generate(state, rules.market, 4, next_game_seed() + int(state.market_serial))
+	if empty_start:
+		var alternates: Array = Market.generate(state, rules.market, ops.size(), seed_value + 991)
+		state.market = ops.values().duplicate(true)
+		var count: int = 0
+		for recommended: Dictionary in ops.values():
+			var alt: Dictionary = alternates[count]
+			alt.roles = recommended.roles.duplicate()
+			alt.salary = maxi(4, int(recommended.salary) + (count % 3) - 2)
+			alt.age = maxi(25, int(alt.age))
+			state.market.append(alt)
+			count += 1
+
 
 ## Deterministically derive the next game seed from the committed career position.
 func next_game_seed() -> int:
@@ -64,6 +76,53 @@ func bullpen_options(starter_id: String) -> Array[Dictionary]:
 		return float(a.fatigue) < float(b.fatigue) if a.fatigue != b.fatigue else str(a.id) < str(b.id))
 	return options
 
+## Opening recruitment offers a legal roster without requiring a first-game result.
+func recruitment_open() -> bool:
+	return bool(state.get("opening_recruitment", false))
+
+func opening_blockers() -> Array[String]:
+	var blockers: Array[String] = []
+	var starters: int = 0
+	var relievers: int = 0
+	var relief_only: bool = false
+	for op: Dictionary in state.operators.values():
+		if "SP" in op.roles:
+			starters += 1
+		if "RP" in op.roles:
+			relievers += 1
+			relief_only = relief_only or not "SP" in op.roles
+	if starters < int(rules.games_per_series):
+		blockers.append("%d more SP" % (int(rules.games_per_series) - starters))
+	if not (relief_only or relievers >= 2):
+		blockers.append("an available RP")
+	var open_roles: Array[String] = []
+	for role: String in FIELD_ROLES:
+		var found: bool = false
+		for op: Dictionary in state.operators.values():
+			if role in op.roles:
+				found = true
+				break
+		if not found:
+			open_roles.append(role)
+	if not open_roles.is_empty():
+		blockers.append("coverage at " + ", ".join(open_roles))
+	elif not _match_roles(state.operators.values(), FIELD_ROLES, 0, {}):
+		blockers.append("nine distinct lineup operators")
+	return blockers
+
+func recruit_recommended_squad() -> bool:
+	if not recruitment_open() or not state.operators.is_empty():
+		return false
+	var before: Dictionary = state.duplicate(true)
+	for row: Dictionary in rules.operators:
+		if negotiate_sign(str(row.id), int(row.salary)).status != "accepted":
+			state = before
+			return false
+	if not opening_blockers().is_empty():
+		state = before
+		return false
+	return true
+
 ## Return whether the player must allocate the weekly activity budget before playing again.
 func awaiting_week() -> bool:
 	return int(state.game) > int(rules.games_per_series)
@@ -75,6 +134,16 @@ func field_operator(position: String) -> String:
 		return ""
 	return str(assignments.get(position, ""))
 
+## Position-specific ability; independent of the historical avatar assigned.
+func position_rating(op: Dictionary, position: String) -> int:
+	var role_index: int = op.roles.find(position)
+	if role_index < 0:
+		return 0
+	var authored: Dictionary = op.get("position_ratings", {})
+	var variation: int = int(("%s:%s" % [op.id, position]).hash() % 13) - 6
+	var base: int = int(authored.get(position, int(op.get("aptitude", 60)) + 8 + variation - 10 * role_index))
+	return clampi(base + int(op.get("level", 1)) - 1, 25, 100)
+
 ## Combine avatar and operator into a disposable match input, never altering either source record.
 func bind_avatar(avatar: Dictionary, operator_id: String, pitching: bool = false) -> Dictionary:
 	if not state.operators.has(operator_id):
@@ -82,7 +151,9 @@ func bind_avatar(avatar: Dictionary, operator_id: String, pitching: bool = false
 	var op: Dictionary = state.operators[operator_id]
 	var result: Dictionary = avatar.duplicate(true)
 	var names: Array[String] = PITCH_SKILLS if pitching else BAT_SKILLS
-	var mastery: float = float(int(op.level) - 1) * float(rules.mastery_stat_per_level)
+	var position: String = str(avatar.get("position", "SP" if pitching and "SP" in op.roles else op.roles[0]))
+	var capacity: int = position_rating(op, position)
+	var mastery: float = (float(capacity) - 66.0) * 0.26
 	var fatigue: float = float(op.fatigue) * float(rules.fatigue_stat_penalty)
 	for skill: String in names:
 		if result.has(skill):
@@ -91,11 +162,12 @@ func bind_avatar(avatar: Dictionary, operator_id: String, pitching: bool = false
 	result["operator_name"] = op.name
 	result["operator_fatigue"] = op.fatigue
 	result["operator_mastery_bonus"] = mastery
+	result["operator_position_rating"] = capacity
 	return result
 
 ## Advance the result only when the starter and every reported relief appearance are legal.
 func record_game(starter_id: String, won: bool, relief_usage: Dictionary = {}, game_totals: Dictionary = {}) -> bool:
-	if awaiting_week() or not state.operators.has(starter_id):
+	if awaiting_week() or not state.operators.has(starter_id) or (recruitment_open() and not opening_blockers().is_empty()):
 		return false
 	if starter_id in state.started_this_series or not "SP" in state.operators[starter_id].roles:
 		return false
@@ -107,6 +179,10 @@ func record_game(starter_id: String, won: bool, relief_usage: Dictionary = {}, g
 			return false
 	League.record_day(state, rules, won, next_game_seed() + 917)
 	state.career_day += 1
+	if recruitment_open():
+		state.opening_recruitment = false
+		state.market.clear()
+		Market.open_window(state, rules.market, next_game_seed() + 811)
 	for key: String in state.league_totals:
 		state.league_totals[key] += maxi(0, int(game_totals.get(key, 0)))
 	_service_dead_salary()
@@ -209,7 +285,7 @@ func standings() -> Array[Dictionary]:
 ## Pay for a single full reroll per series, using the same deterministic career seed.
 func refresh_market() -> bool:
 	var price: int = int(rules.market.refresh_cost)
-	if int(state.market_actions.get("refresh", 0)) < 1 or int(state.cash) < price:
+	if recruitment_open() or int(state.market_actions.get("refresh", 0)) < 1 or int(state.cash) < price:
 		return false
 	state.market_actions.refresh -= 1
 	state.cash -= price
@@ -219,7 +295,7 @@ func refresh_market() -> bool:
 ## Evaluate an offered salary and playing-time promise, charging cash only when accepted.
 func negotiate_sign(id: String, salary: int, promised_games: int = 0) -> Dictionary:
 	var op: Dictionary = Market.find(state.market, id)
-	if op.is_empty() or int(state.market_actions.sign) < 1:
+	if op.is_empty() or (not recruitment_open() and int(state.market_actions.sign) < 1):
 		return _offer("rejected", "Player not available or signing limit reached.")
 	if salary < int(op.salary):
 		return _offer("countered", "The operator wants at least %d salary." % int(op.salary), {"salary": int(op.salary)})
@@ -232,7 +308,8 @@ func negotiate_sign(id: String, salary: int, promised_games: int = 0) -> Diction
 	op.salary = salary
 	op["promised_games"] = promised_games
 	state.cash -= charge
-	state.market_actions.sign -= 1
+	if not recruitment_open():
+		state.market_actions.sign -= 1
 	state.operators[id] = op
 	state.market = state.market.filter(func(row: Dictionary) -> bool: return row.id != id)
 	return _offer("accepted", "Agreed; signing fee %d." % charge)
@@ -269,6 +346,13 @@ func negotiate_trade(rival_id: String, outgoing_id: String, incoming_id: String,
 
 ## Release an operator only if remaining legal positions and starting opportunities are intact.
 func release_operator(id: String) -> Dictionary:
+	if recruitment_open() and state.operators.has(id):
+		var released: Dictionary = state.operators[id].duplicate(true)
+		# Return candidates to the opening pool so an incomplete roster can always
+		# undo a bad signing. The original signing fee is not refunded.
+		state.operators.erase(id)
+		state.market.push_front(released)
+		return _offer("accepted", "Released and returned to the opening recruiting pool.")
 	if int(state.market_actions.release) < 1 or not state.operators.has(id):
 		return _offer("rejected", "Release unavailable this series.")
 	if not _safe_departure(id, {}):
@@ -385,8 +469,14 @@ func _safe_departure(id: String, replacement: Dictionary) -> bool:
 func _match_roles(ops: Array, positions: Array[String], index: int, used: Dictionary, assignments: Dictionary = {}) -> bool:
 	if index == positions.size():
 		return true
-	for op: Dictionary in ops:
-		if not used.has(op.id) and positions[index] in op.roles:
+	var position: String = positions[index]
+	var ranked: Array = ops.filter(func(op: Dictionary) -> bool: return not used.has(op.id) and position in op.roles)
+	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var left: float = float(position_rating(a, position)) - float(a.fatigue) * 0.12
+		var right: float = float(position_rating(b, position)) - float(b.fatigue) * 0.12
+		return left > right if left != right else str(a.id) < str(b.id))
+	for op: Dictionary in ranked:
+		if not used.has(op.id):
 			used[op.id] = true
 			assignments[positions[index]] = op.id
 			if _match_roles(ops, positions, index + 1, used, assignments):
@@ -451,7 +541,7 @@ func _normalize_save(value: Variant, key: String = "") -> Variant:
 
 func _valid_save(candidate: Dictionary) -> bool:
 	for key: String in state:
-		if not candidate.has(key):
+		if key != "opening_recruitment" and not candidate.has(key):
 			return false
 	for key: String in ["schema", "season", "series", "game", "wins", "losses", "debt", "cash", "career_day", "market_serial"]:
 		if not _valid_int(candidate[key], 0):
@@ -511,6 +601,8 @@ func _valid_save(candidate: Dictionary) -> bool:
 		if not candidate.operators.has(id) or seen.has(id) or not "SP" in candidate.operators[id].roles:
 			return false
 		seen[id] = true
+	if bool(candidate.get("opening_recruitment", false)):
+		return int(candidate.career_day) == 0 and candidate.started_this_series.is_empty()
 	return active_starters >= int(rules.games_per_series)
 
 func _quantize_fatigue(value: float) -> float:
