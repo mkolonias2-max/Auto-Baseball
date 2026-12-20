@@ -1,0 +1,203 @@
+{
+  "note": "Illustrative Phase 1 fixture ratings, not historical calibration",
+  "away": [
+    {
+      "id": "a0",
+      "name": "Barry Bonds",
+      "contact": 80,
+      "power": 90,
+      "eye": 80,
+      "speed": 70,
+      "fielding": 80,
+      "arm": 80
+    },
+    {
+      "id": "a1",
+      "name": "Ichiro Suzuki",
+      "contact": 81,
+      "power": 85,
+      "eye": 80,
+      "speed": 70,
+      "fielding": 80,
+      "arm": 80
+    },
+    {
+      "id": "a2",
+      "name": "Babe Ruth",
+      "contact": 82,
+      "power": 80,
+      "eye": 80,
+      "speed": 70,
+      "fielding": 80,
+      "arm": 80
+    },
+    {
+      "id": "a3",
+      "name": "Willie Mays",
+      "contact": 83,
+      "power": 75,
+      "eye": 80,
+      "speed": 70,
+      "fielding": 80,
+      "arm": 80
+    },
+    {
+      "id": "a4",
+      "name": "Tony Gwynn",
+      "contact": 84,
+      "power": 70,
+      "eye": 80,
+      "speed": 70,
+      "fielding": 80,
+      "arm": 80
+    },
+    {
+      "id": "a5",
+      "name": "Rickey Henderson",
+      "contact": 85,
+      "power": 65,
+      "eye": 80,
+      "speed": 70,
+      "fielding": 80,
+      "arm": 80
+    },
+    {
+      "id": "a6",
+      "name": "Ozzie Smith",
+      "contact": 86,
+      "power": 60,
+      "eye": 80,
+      "speed": 70,
+      "fielding": 80,
+      "arm": 80
+    },
+    {
+      "id": "a7",
+      "name": "Josh Gibson",
+      "contact": 87,
+      "power": 55,
+      "eye": 80,
+      "speed": 70,
+      "fielding": 80,
+      "arm": 80
+    },
+    {
+      "id": "a8",
+      "name": "Jackie Robinson",
+      "contact": 88,
+      "power": 50,
+      "eye": 80,
+      "speed": 70,
+      "fielding": 80,
+      "arm": 80
+    }
+  ],
+  "home": [
+    {
+      "id": "h0",
+      "name": "Ken Griffey Jr.",
+      "contact": 85,
+      "power": 85,
+      "eye": 78,
+      "speed": 65,
+      "fielding": 85,
+      "arm": 85
+    },
+    {
+      "id": "h1",
+      "name": "Albert Pujols",
+      "contact": 85,
+      "power": 82,
+      "eye": 78,
+      "speed": 65,
+      "fielding": 85,
+      "arm": 85
+    },
+    {
+      "id": "h2",
+      "name": "Ted Williams",
+      "contact": 85,
+      "power": 79,
+      "eye": 78,
+      "speed": 65,
+      "fielding": 85,
+      "arm": 85
+    },
+    {
+      "id": "h3",
+      "name": "Roberto Clemente",
+      "contact": 85,
+      "power": 76,
+      "eye": 78,
+      "speed": 65,
+      "fielding": 85,
+      "arm": 85
+    },
+    {
+      "id": "h4",
+      "name": "Hank Aaron",
+      "contact": 85,
+      "power": 73,
+      "eye": 78,
+      "speed": 65,
+      "fielding": 85,
+      "arm": 85
+    },
+    {
+      "id": "h5",
+      "name": "Mike Trout",
+      "contact": 85,
+      "power": 70,
+      "eye": 78,
+      "speed": 65,
+      "fielding": 85,
+      "arm": 85
+    },
+    {
+      "id": "h6",
+      "name": "Joe Morgan",
+      "contact": 85,
+      "power": 67,
+      "eye": 78,
+      "speed": 65,
+      "fielding": 85,
+      "arm": 85
+    },
+    {
+      "id": "h7",
+      "name": "Johnny Bench",
+      "contact": 85,
+      "power": 64,
+      "eye": 78,
+      "speed": 65,
+      "fielding": 85,
+      "arm": 85
+    },
+    {
+      "id": "h8",
+      "name": "Cal Ripken Jr.",
+      "contact": 85,
+      "power": 61,
+      "eye": 78,
+      "speed": 65,
+      "fielding": 85,
+      "arm": 85
+    }
+  ],
+  "pitchers": [
+    {
+      "name": "Pedro Martínez",
+      "velocity": 95,
+      "control": 90,
+      "movement": 97,
+      "stamina": 95
+    },
+    {
+      "name": "Tim Lincecum (2009)",
+      "velocity": 95,
+      "control": 86,
+      "movement": 98,
+      "stamina": 94
+    }
+  ]
+}
