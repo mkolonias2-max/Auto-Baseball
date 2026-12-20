@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Assignment = preload("res://simulation/maximum_assignment.gd")
+
 ## Owns fictional operator progression; historical avatars never change in the catalog.
 const SCHEMA: int = 2
 const League = preload("res://simulation/career_league.gd")
@@ -76,6 +78,25 @@ func bullpen_options(starter_id: String) -> Array[Dictionary]:
 		return float(a.fatigue) < float(b.fatigue) if a.fatigue != b.fatigue else str(a.id) < str(b.id))
 	return options
 
+## Choose distinct pitchers for their jobs, respecting starts already used in this series.
+func preferred_pitching_pair(starter_lock: String = "") -> Array[String]:
+	var best: float = -INF
+	var pair: Array[String] = ["",""]
+	for starter: Dictionary in starter_options():
+		if not starter_lock.is_empty() and starter.id != starter_lock:
+			continue
+		var strength: float = float(position_rating(starter,"SP")) - float(starter.fatigue) * 0.22
+		var reliefs: Array[Dictionary] = bullpen_options(str(starter.id))
+		if reliefs.is_empty() and strength > best:
+			pair = [str(starter.id),""]
+			best = strength
+		for relief: Dictionary in reliefs:
+			var relief_strength: float = float(position_rating(relief,"RP")) - float(relief.fatigue) * 0.22
+			if strength + 0.65 * relief_strength > best:
+				best = strength + 0.65 * relief_strength
+				pair = [str(starter.id),str(relief.id)]
+	return pair
+
 ## Opening recruitment offers a legal roster without requiring a first-game result.
 func recruitment_open() -> bool:
 	return bool(state.get("opening_recruitment", false))
@@ -127,12 +148,23 @@ func recruit_recommended_squad() -> bool:
 func awaiting_week() -> bool:
 	return int(state.game) > int(rules.games_per_series)
 
-## Return the first roster operator able to field a position.
+## Maximize total effective position skill rather than filling slots greedily.
+func field_assignments() -> Dictionary:
+	var operators: Array = state.operators.values()
+	var weights: Array = []
+	for position: String in FIELD_ROLES:
+		var row: Array[float] = []
+		for op: Dictionary in operators:
+			row.append(float(position_rating(op,position)) - float(op.fatigue)*0.12 if position in op.roles else Assignment.UNQUALIFIED)
+		weights.append(row)
+	var chosen: PackedInt32Array = Assignment.solve(weights)
+	var positions: Dictionary = {}
+	for i: int in range(chosen.size()):
+		positions[FIELD_ROLES[i]] = str(operators[chosen[i]].id)
+	return positions
+
 func field_operator(position: String) -> String:
-	var assignments: Dictionary = {}
-	if not _match_roles(state.operators.values(), FIELD_ROLES, 0, {}, assignments):
-		return ""
-	return str(assignments.get(position, ""))
+	return str(field_assignments().get(position, ""))
 
 ## Position-specific ability; independent of the historical avatar assigned.
 func position_rating(op: Dictionary, position: String) -> int:

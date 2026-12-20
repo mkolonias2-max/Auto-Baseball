@@ -207,12 +207,12 @@ func _render_draft() -> void:
 	_button(nav,"Auto this turn",func() -> void:
 		if draft.auto_pick():
 			_render_draft())
-	_button(nav,"Auto finish draft",func() -> void:
-		var limit: int = 30
-		while draft.stage != "complete" and limit > 0 and draft.auto_pick():
-			limit -= 1
-		_render_draft())
-	draft_notice = _label(view,"A ban removes that legend for both clubs." if position == "" else "Pick an eligible player. Your selection stays at this position.",21)
+	_highlight(_button(nav,"Auto finish draft",func() -> void:
+		if draft.finish_automatically():
+			_render_draft()
+		else:
+			draft_notice.text = "The draft could not finish. Choose a player for the current position."))
+	draft_notice = _label(view,"Auto finish considers every open position and keeps your manual choices." if position == "" else "Manual picks stay locked. Auto finish chooses the best fit across the remaining positions.",21)
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	view.add_child(body)
@@ -298,11 +298,12 @@ func _lineup() -> void:
 	_label(plan,"Avatars: %s starts · %s in relief" % [m.pitchers[1].name,m.bullpens[1][0].name])
 	var starters: Array = career.starter_options()
 	var starter_names: Array = []
+	var default_pair: Array[String] = career.preferred_pitching_pair(starter_id)
 	var selected: int = 0
 	for i: int in range(starters.size()):
 		var op: Dictionary = starters[i]
-		starter_names.append("%s (load %.1f)" % [op.name,op.fatigue])
-		if op.id == starter_id:
+		starter_names.append("%s · SP %d · load %.0f" % [op.name,career.position_rating(op,"SP"),op.fatigue])
+		if op.id == starter_id or (starter_id.is_empty() and op.id == default_pair[0]):
 			selected = i
 	starter_id = starters[selected].id
 	var starter_row: HBoxContainer = _choices(plan,"Starter operator",starter_names,selected,func(index: int) -> void:
@@ -313,10 +314,12 @@ func _lineup() -> void:
 	if not reliefs.is_empty():
 		var relief_names: Array = []
 		var relief_selected: int = 0
+		var preferred_relief: String = career.preferred_pitching_pair(starter_id)[1]
+		var current_relief: String = relief_id if reliefs.any(func(op: Dictionary) -> bool: return op.id == relief_id) else preferred_relief
 		for i: int in range(reliefs.size()):
 			var op: Dictionary = reliefs[i]
-			relief_names.append("%s (load %.1f)" % [op.name,op.fatigue])
-			if op.id == relief_id:
+			relief_names.append("%s · RP %d · load %.0f" % [op.name,career.position_rating(op,"RP"),op.fatigue])
+			if op.id == current_relief:
 				relief_selected = i
 		relief_id = reliefs[relief_selected].id
 		var relief_row: HBoxContainer = _choices(plan,"Relief operator",relief_names,relief_selected,func(index: int) -> void: relief_id = reliefs[index].id)
@@ -345,9 +348,10 @@ func _synergies() -> Array[String]:
 
 func _play() -> void:
 	var match_data: Dictionary = draft.matchup()
+	var operator_lineup: Dictionary = career.field_assignments()
 	match_data.home = []
 	for original: Dictionary in batting_spots:
-		var operator_id: String = career.field_operator(original.position)
+		var operator_id: String = str(operator_lineup.get(original.position, ""))
 		var merged: Dictionary = career.bind_avatar(original,operator_id)
 		match_data.home.append(original if merged.is_empty() else merged)
 	match_data.pitchers[1] = career.bind_avatar(match_data.pitchers[1],starter_id,true)
@@ -450,6 +454,7 @@ func _box() -> void:
 				_label(scroll,"%s   Pitches %d   Outs recorded %d" % [p.name,p.pitches,p.outs],17)
 	_button(view,"Back to clubhouse",func() -> void:
 		starter_id = ""
+		relief_id = ""
 		batting_spots = []
 		_menu())
 

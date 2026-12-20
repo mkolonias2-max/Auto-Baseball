@@ -22,6 +22,15 @@ func _initialize() -> void:
 	check(rated_rp.operator_position_rating == career.position_rating(same_operator,"RP") and rated_sp.velocity != rated_rp.velocity, "the same operator can perform differently across positions")
 	starter_form.id = "different_legend"
 	check(career.bind_avatar(starter_form,"p1",true).velocity == rated_sp.velocity, "legend ID does not change operator positional contribution")
+	var pairing: Array[String] = career.preferred_pitching_pair()
+	check(pairing[0] != pairing[1] and "SP" in career.state.operators[pairing[0]].roles and "RP" in career.state.operators[pairing[1]].roles, "auto pick assigns distinct qualified pitchers")
+	var optimal: Dictionary = career.field_assignments()
+	check(optimal.size() == 9, "auto pick fills nine field jobs")
+	var distinct: Dictionary = {}
+	for position: String in optimal:
+		var operator: Dictionary = career.state.operators[optimal[position]]
+		check(position in operator.roles and not distinct.has(operator.id), "auto pick only uses operators once in qualified roles")
+		distinct[operator.id] = true
 	check(career.starter_options().size() == 3, "three fictional starters")
 	check(not career.record_game("p4", false), "reliever cannot start")
 	check(not career.record_game("p1", true, {"p1": 15}), "starter cannot count twice as reliever")

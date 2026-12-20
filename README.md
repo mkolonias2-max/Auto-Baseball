@@ -1,6 +1,6 @@
 # Auto Baseball
 A native Godot 4 baseball management auto-battler, continuing commit `d552d9d8`.
-This is a playable 0.1.1 mobile preview, not a 1.0 release.
+This is a playable 0.1.2 Best Fit preview, not a 1.0 release.
 
 ## Play
 Open `project.godot` in Godot 4 (verified with 4.8) and press F6 on
@@ -10,7 +10,11 @@ Opening Day requires three starters, a usable bullpen and nine distinct hitters.
 Press **Open the draft
 room**, choose your bans, then draft each position in order: SP, RP, 1B, 2B, 3B, SS, C, LF, CF, RF, DH.
 The operator panel shows each eligible operator’s position rating and fatigue.
-Tap an operator to open their profile without leaving the draft. The lineup
+Tap an operator to open their profile without leaving the draft. **Auto finish draft**
+compares the fit of each available legend across every open position, reserves
+scarce roles for both clubs, and keeps any choices you already made. Operators
+are assigned as a whole lineup from their position ratings and fatigue, not
+by picking a preferred historical legend. You can still change pitchers. The lineup
 and tactics scroll separately, with **Play ball** pinned below both panels. **Play ball** opens live coverage. **Sim to final** uses the exact same
 engine in short, frame-budgeted batches. **Open box score** shows inning and
 player totals. After game three, choose how to spend your weekly attention on
@@ -59,7 +63,7 @@ credentials locally. Import with `godot --headless --path . --editor --import`,
 then run `godot --headless --path . --export-release Android /path/to/Auto-Baseball.apk`.
 The app opens in landscape. The shipped preview
 is offline and does not request network access. The mobile preview installs
-as a separate app alongside v0.1.0 and cannot see the earlier app’s private save. No signing material is stored
+as Auto Baseball Best Fit alongside the previous previews. Prior private saves remain with those apps. No signing material is stored
 in this repository. An exported, verified APK is not a device-tested APK.
 
 ### Long simulation

@@ -1,21 +1,30 @@
-Auto Baseball 0.1.1 mobile preview, Godot 4.8 headless checks
+Best-fit checkpoint based on commit 4851ceb0; headless Godot 4.8. No Android export or on-device test for these changes.
 
-Smoke: deterministic match fixture passed.
-Match regression: 120 seeded games; 15 extra innings, 15 walk-offs.
-Draft: 20 seeded drafts with identical replay results, SP and RP followed by
-1B, 2B, 3B, SS, C, LF, CF, RF, DH. Ineligible choices do not change state;
-all final assignments match their chosen slot, and a complete match ran.
-Career: start without operators, sign and undo opening signings, reload a
-partial squad, fill all positions within budget, and open the ordinary market
-on Opening Day. Position ratings differ by position, not legend identity.
-Clubhouse: 31 games through actual desktop scene buttons, rookie pass,
-season-two opener, no default debt, and exact reload.
-Mobile layout: checked 1280x720, 1600x720, 1152x648, and 1024x576. Play ball
-stays inside the viewport, both line-up panes scroll, and tactical captions
-do not wrap one character at a time. Operator profiles open from the roster
-and current draft position without advancing the draft. Cold start through
-recruitment, draft, game and final score exercised.
+Six exact-source test suites passed.
+=== test_runner ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-The v0.1.0 checkpoint previously passed three 20-season default-policy runs.
-Current 0.1.1 coverage is as above, not a new longitudinal calibration.
-No Android hardware execution or physical swipe test.
+Smoke tests: true
+=== test_match_regression ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Match regression: 120 seeded games; extras=15 walk-offs=15 mean total pitches=239.958333333333 failures=0
+=== test_draft ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Auto finish: tested global fit, impossible assignments and 20 manual-to-auto drafts.
+Draft checks passed: 50 unique historical avatars, 250 dated forms, Lincecum peak, 20 legal and reproducible position-by-position drafts, and one complete draft-to-match simulation.
+=== test_career ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Career tests: PASS
+=== test_clubhouse ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+LONG total_games=31 extras=4 runs=286 pitches=7678 cash=815 debt=0 rivals=[5, 5, 5, 5, 5] season_wins=[21] champs=["mon"]
+Clubhouse: 31 games through UI; seasons=1; exact reload and no default debt; failures=0
+=== test_mobile ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Mobile screen bounds, profile, draft and game flow: 0 failure(s)
+Desktop host benchmark, 10 seeded full auto-drafts: 349.3 ms mean (301–414 ms), not Android timing.

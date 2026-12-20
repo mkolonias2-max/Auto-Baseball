@@ -1,11 +1,12 @@
 extends SceneTree
 
 const Draft = preload("res://simulation/draft.gd")
+const Assignment = preload("res://simulation/maximum_assignment.gd")
 const Core = preload("res://simulation/match_engine.gd")
 
 func _initialize() -> void:
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/avatars.json"))
-	if not _check(catalog):
+	if not _check(catalog) or not _check_auto_finish(catalog):
 		quit(1)
 		return
 	print("Draft checks passed: 50 unique historical avatars, 250 dated forms, Lincecum peak, 20 legal and reproducible position-by-position drafts, and one complete draft-to-match simulation.")
@@ -74,3 +75,33 @@ func _check(catalog: Dictionary) -> bool:
 			if not game.done or game.inning < 9 or game.score[0] == game.score[1]:
 				return false
 	return saw_prime
+
+func _check_auto_finish(catalog: Dictionary) -> bool:
+	# Greedy would spend the flexible player on the first role. The global plan
+	# uses a slightly weaker first option to cover the otherwise empty next role.
+	var blocking: float = Assignment.UNQUALIFIED
+	if Assignment.solve([[99.0,98.0,77.0],[95.0,blocking,75.0]]) != PackedInt32Array([1,0]):
+		push_error("The planner chose the highest local rating instead of the strongest roster.")
+		return false
+	if not Assignment.solve([[81.0,blocking],[79.0,blocking]]).is_empty():
+		push_error("The planner returned an illegal assignment.")
+		return false
+	for seed_value: int in range(10,30):
+		var d = Draft.new(catalog, seed_value)
+		while d.stage == "ban":
+			if not d.auto_pick():
+				return false
+		var side: int = d.current_team
+		var options: Array = d.available()
+		if options.is_empty():
+			return false
+		# Deliberately use a manual choice before Auto finish.
+		var manual: String = options.back().id
+		if not d.apply(manual) or not d.finish_automatically():
+			return false
+		if d.teams[side].picks[0] != manual or d.assigned_positions.get(manual) != "SP":
+			return false
+		if d.matchup().pitchers[side].id != manual:
+			return false
+	print("Auto finish: tested global fit, impossible assignments and 20 manual-to-auto drafts.")
+	return true

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Assignment = preload("res://simulation/maximum_assignment.gd")
+
 const HITTER_SLOTS: Array[String] = ["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"]
 const POSITIONS: Array[String] = ["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH", "SP", "RP"]
 const PICK_ORDER: Array[String] = ["SP", "RP", "1B", "2B", "3B", "SS", "C", "LF", "CF", "RF", "DH"]
@@ -86,8 +88,12 @@ func _undo_move(id: String, position: String) -> void:
 	unavailable.erase(id)
 	assigned_positions.erase(id)
 
-## Play a deterministic AI turn, valuing player skill and scarce positions.
+## Play a deterministic AI turn. Draft picks optimize the full unfilled lineup.
 func auto_pick() -> bool:
+	if stage == "pick":
+		var player_id: String = recommended_pick()
+		if not player_id.is_empty() and apply(player_id):
+			return true
 	var graded: Array[Dictionary] = []
 	for player: Dictionary in available():
 		var preference: float = 0.0
@@ -100,6 +106,73 @@ func auto_pick() -> bool:
 		if apply(choice.id):
 			return true
 	return false
+
+## Complete only remaining turns. Manual bans and locked position picks remain untouched.
+func finish_automatically() -> bool:
+	var steps_left: int = SIDES * (POSITIONS.size() + BANS_PER_SIDE)
+	while stage != "complete" and steps_left > 0:
+		if not auto_pick():
+			return false
+		steps_left -= 1
+	return stage == "complete"
+
+## Optimize all vacant positions together. Include both clubs to reserve enough
+## unique eligible legends for every position and recalculate after each pick.
+func recommended_pick() -> String:
+	if stage != "pick":
+		return ""
+	var locked: Array = [{}, {}]
+	for side: int in range(SIDES):
+		for id: String in teams[side].picks:
+			locked[side][assigned_positions[id]] = true
+	var available_forms: Array[Dictionary] = []
+	for player: Dictionary in forms:
+		if not unavailable.has(player.id):
+			available_forms.append(player)
+	var scores: Array = []
+	var active_row: int = -1
+	for side: int in range(SIDES):
+		for position: String in PICK_ORDER:
+			if locked[side].has(position):
+				continue
+			if side == current_team and position == active_position():
+				active_row = scores.size()
+			var row: Array[float] = []
+			for player: Dictionary in available_forms:
+				if not position in player.positions:
+					row.append(Assignment.UNQUALIFIED)
+					continue
+				var value: float = position_value(player, position)
+				if side == 0:
+					for stat: String in rival_meta:
+						value += (float(player.get(stat,70))-70.0) * float(rival_meta[stat])
+				row.append(value * (1.3 if side == current_team else 1.0))
+			scores.append(row)
+	var plan: PackedInt32Array = Assignment.solve(scores)
+	if plan.is_empty() or active_row < 0:
+		return ""
+	return str(available_forms[plan[active_row]].id)
+
+## Grade what the position actually does. A strong bat is not automatically
+## the best catcher and an elite short reliever is not automatically a starter.
+func position_value(player: Dictionary, position: String) -> float:
+	var natural: float = 1.0 if position == player.positions[0] else 0.0
+	if position == "SP":
+		return natural + float(player.velocity)*0.20 + float(player.control)*0.24 + float(player.movement)*0.25 + float(player.stamina)*0.31
+	if position == "RP":
+		return natural + float(player.velocity)*0.31 + float(player.control)*0.27 + float(player.movement)*0.41 + float(player.stamina)*0.01
+	var bat: float = _batting_value(player)
+	var glove: float = float(player.fielding)
+	var arm: float = float(player.arm)
+	var range_grade: float = float(player.speed)
+	match position:
+		"DH": return natural + bat
+		"C": return natural + bat*0.52 + glove*0.27 + arm*0.21
+		"SS": return natural + bat*0.59 + glove*0.24 + arm*0.10 + range_grade*0.07
+		"CF": return natural + bat*0.58 + glove*0.23 + arm*0.04 + range_grade*0.15
+		"3B", "RF": return natural + bat*0.68 + glove*0.17 + arm*0.11 + range_grade*0.04
+		"2B", "LF": return natural + bat*0.67 + glove*0.22 + arm*0.03 + range_grade*0.08
+		_: return natural + bat*0.79 + glove*0.17 + arm*0.03 + range_grade*0.01
 
 ## Produce legal batting orders and pitching staffs in match-engine format.
 func matchup() -> Dictionary:
@@ -160,10 +233,13 @@ func _assign() -> Array:
 	for id: String in pick_owner:
 		if not _augment(id, pick_owner, slot_owner, {}):
 			return []
+	var placed: int = pick_owner.size()
 	for player: Dictionary in forms:
+		if placed == slot_owner.size():
+			break
 		var id: String = player.id
-		if not unavailable.has(id):
-			_augment(id, pick_owner, slot_owner, {})
+		if not unavailable.has(id) and _augment(id, pick_owner, slot_owner, {}):
+			placed += 1
 	for holder: String in slot_owner:
 		if holder == "":
 			return []
