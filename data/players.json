@@ -186,18 +186,20 @@
   ],
   "pitchers": [
     {
-      "name": "Pedro Martínez",
+      "name": "Pedro Mart\u00ednez",
       "velocity": 95,
       "control": 90,
       "movement": 97,
-      "stamina": 95
+      "stamina": 95,
+      "id": "p0"
     },
     {
       "name": "Tim Lincecum (2009)",
       "velocity": 95,
       "control": 86,
       "movement": 98,
-      "stamina": 94
+      "stamina": 94,
+      "id": "p1"
     }
   ]
 }

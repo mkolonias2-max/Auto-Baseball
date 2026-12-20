@@ -1,0 +1,63 @@
+extends SceneTree
+
+const Draft = preload("res://simulation/draft.gd")
+const Core = preload("res://simulation/match_engine.gd")
+
+func _initialize() -> void:
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/avatars.json"))
+	if not _check(catalog):
+		quit(1)
+		return
+	print("Draft checks passed: 50 unique historical avatars, 250 dated forms, Lincecum peak, 20 legal and reproducible full drafts, and one complete draft-to-match simulation.")
+	quit(0)
+
+func _check(catalog: Dictionary) -> bool:
+	var seen: Dictionary = {}
+	var forms_count: int = 0
+	for player: Dictionary in catalog.players:
+		if seen.has(player.id) or player.forms.size() != 5:
+			return false
+		seen[player.id] = true
+		forms_count += player.forms.size()
+	if seen.size() != 50 or forms_count != 250 or not seen.has("tim_lincecum"):
+		return false
+	var saw_prime: bool = false
+	for seed_value: int in range(20):
+		var a = Draft.new(catalog, seed_value)
+		var b = Draft.new(catalog, seed_value)
+		if a.forms != b.forms or a.current_team != b.current_team:
+			return false
+		for player: Dictionary in a.forms:
+			if player.id == "tim_lincecum" and int(player.year) in [2008, 2009, 2010]:
+				saw_prime = true
+		if a.apply("unknown"):
+			return false
+		var moves: int = 0
+		while a.stage != "complete" and moves < 26:
+			if not a.auto_pick() or not b.auto_pick() or a.teams != b.teams:
+				return false
+			moves += 1
+		if a.stage != "complete" or moves != 26:
+			return false
+		var rosters: Dictionary = a.matchup()
+		var drafted: Dictionary = {}
+		for side: int in range(2):
+			if a.teams[side].bans.size() != 2 or a.teams[side].picks.size() != 11:
+				return false
+			var lineup: Array = rosters.away.duplicate() if side == 0 else rosters.home.duplicate()
+			lineup.append(rosters.pitchers[side])
+			lineup.append(rosters.bullpens[side][0])
+			for player: Dictionary in lineup:
+				if drafted.has(player.id) or not player.id in a.teams[side].picks or not player.position in player.positions:
+					return false
+				drafted[player.id] = true
+		if seed_value == 0:
+			var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rules.json"))
+			var game = Core.new(rosters, rules, seed_value)
+			for i: int in range(20000):
+				if game.done:
+					break
+				game.step()
+			if not game.done or game.inning < 9 or game.score[0] == game.score[1]:
+				return false
+	return saw_prime

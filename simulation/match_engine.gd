@@ -21,6 +21,15 @@ var errors: Array = [0,0]
 var done: bool = false
 var events: Array = []
 var pitch_trace: Array = []
+var individual: Array = [{}, {}]
+var lines: Array = [[0], [0]]
+var bullpen_used: Array[bool] = [false, false]
+
+## Lazily initialize a player's box score on their first action.
+func _row(team: int, player: Dictionary) -> Dictionary:
+	if not individual[team].has(player.id):
+		individual[team][player.id] = {"name":player.name,"PA":0,"AB":0,"H":0,"HR":0,"BB":0,"HBP":0,"K":0,"RBI":0,"pitches":0,"outs":0,"run_plays":0}
+	return individual[team][player.id]
 
 ## Initialize a fresh deterministic match.
 func _init(data: Dictionary, config: Dictionary, seed_value: int) -> void:
@@ -35,9 +44,28 @@ func step() -> void:
 	var batting: Array = roster.away if side == 0 else roster.home
 	var defense: Array = roster.home if side == 0 else roster.away
 	var b: Dictionary = batting[order[side]]
-	var p: Dictionary = roster.pitchers[1-side]
-	pitches[1-side] += 1
-	var pitch: Dictionary = Resolver.pitch(b,p,rules,rng,pitches[1-side])
+	var fielding_side: int = 1-side
+	var p: Dictionary = roster.pitchers[fielding_side]
+	var strategy: Dictionary = roster.get("strategy",[{},{}])[fielding_side]
+	var relief: Array = roster.get("bullpens",[[],[]])[fielding_side]
+	var limit: int = int(strategy.get("hook",rules.hook))
+	if not relief.is_empty() and pitches[fielding_side] >= limit and balls == 0 and strikes == 0 and pitch_trace.is_empty():
+		bullpen_used[fielding_side] = true
+	if bullpen_used[fielding_side]:
+		p = relief[0]
+	var prow: Dictionary = _row(fielding_side,p)
+	pitches[fielding_side] += 1
+	prow.pitches += 1
+	var effective_rules: Dictionary = rules.duplicate()
+	var batting_strategy: Dictionary = roster.get("strategy",[{},{}])[side]
+	effective_rules.swing_zone += float(batting_strategy.get("swing_zone",0.0))
+	effective_rules.swing_ball += float(batting_strategy.get("swing_ball",0.0))
+	effective_rules.hr_base += float(batting_strategy.get("hr_base",0.0))
+	effective_rules.hit_base += float(batting_strategy.get("hit_base",0.0))
+	effective_rules.zone += float(strategy.get("zone",0.0))
+	effective_rules.hook = limit
+	var pitch: Dictionary = Resolver.pitch(b,p,effective_rules,rng,prow.pitches)
+	var bases_before: Array = bases.duplicate()
 	pitch_trace.append(pitch)
 	var outcome: String = ""
 	var runs: int = 0
@@ -56,21 +84,22 @@ func step() -> void:
 			outcome = "HIT_BY_PITCH"
 		"in_play":
 			var trace: Array = []
-			var f: Dictionary = defense[rng.randi_range(0,8)]
+			defense = defense.filter(func(h: Dictionary) -> bool: return h.get("position","") != "DH")
+			var f: Dictionary = defense[rng.randi_range(0,defense.size()-1)]
 			var error_chance: float = float(rules.error_base)+(float(b.speed)-70.0)*float(rules.speed_weight)-(float(f.fielding)-70.0)*float(rules.fielding_weight)
 			if Resolver.roll(error_chance,rng,trace,"error"):
 				outcome = "ERROR"
 				errors[1-side] += 1
 				runs = Runner.hit(bases,b.id,1,false)
-			elif Resolver.roll(float(rules.hit_base)+(float(b.contact)-70.0)*float(rules.contact_weight)-(float(p.movement)-70.0)*float(rules.movement_weight),rng,trace,"hit"):
+			elif Resolver.roll(float(effective_rules.hit_base)+(float(b.contact)-70.0)*float(rules.contact_weight)-(float(p.movement)-70.0)*float(rules.movement_weight),rng,trace,"hit"):
 				var distance: int = 1
-				if Resolver.roll(float(rules.hr_base)+(float(b.power)-70.0)*float(rules.power_weight),rng,trace,"home_run"):
+				if Resolver.roll(float(effective_rules.hr_base)+(float(b.power)-70.0)*float(rules.power_weight),rng,trace,"home_run"):
 					distance = 4
 				elif Resolver.roll(0.25,rng,trace,"extra_base"):
 					distance = 3 if Resolver.roll(float(b.speed)/500.0,rng,trace,"triple") else 2
 				outcome = ["SINGLE","DOUBLE","TRIPLE","HOME_RUN"][distance-1]
 				hits[side] += 1
-				var extra: bool = Resolver.roll(float(rules.advance_base)+(float(b.speed)-70.0)*float(rules.speed_weight)-(float(f.arm)-70.0)*float(rules.arm_weight),rng,trace,"advance")
+				var extra: bool = Resolver.roll((float(rules.advance_base)+float(batting_strategy.get("advance",0.0)))+(float(b.speed)-70.0)*float(rules.speed_weight)-(float(f.arm)-70.0)*float(rules.arm_weight),rng,trace,"advance")
 				runs = Runner.hit(bases,b.id,distance,extra)
 			else:
 				outcome = "OUT"
@@ -84,7 +113,24 @@ func step() -> void:
 	if side == 1 and inning >= int(rules.innings) and outcome != "HOME_RUN":
 		runs = mini(runs,maxi(0,score[0]-score[1]+1))
 	score[side] += runs
-	var event: Dictionary = {"inning":inning,"side":side,"batter":b.name,"pitcher":p.name,"outcome":outcome,"runs":runs,"outs":outs,"score":score.duplicate(),"trace":pitch_trace.duplicate(true)}
+	lines[side][inning-1] += runs
+	var brow: Dictionary = _row(side,b)
+	brow.PA += 1
+	if outcome not in ["WALK","HIT_BY_PITCH"]:
+		brow.AB += 1
+	if outcome in ["SINGLE","DOUBLE","TRIPLE","HOME_RUN"]:
+		brow.H += 1
+	if outcome != "ERROR":
+		brow.RBI += runs
+	match outcome:
+		"HOME_RUN": brow.HR += 1
+		"WALK": brow.BB += 1
+		"HIT_BY_PITCH": brow.HBP += 1
+		"STRIKEOUT": brow.K += 1
+	if outcome in ["OUT","STRIKEOUT"]:
+		prow.outs += 1
+	prow.run_plays += runs
+	var event: Dictionary = {"inning":inning,"side":side,"batter":b.name,"pitcher":p.name,"outcome":outcome,"runs":runs,"outs":outs,"score":score.duplicate(),"trace":pitch_trace.duplicate(true),"bases_before":bases_before,"bases":bases.duplicate(),"batter_id":b.id,"pitcher_id":p.id,"pitch_count":prow.pitches}
 	events.append(event)
 	at_bat_resolved.emit(event)
 	pitch_trace.clear()
@@ -99,8 +145,11 @@ func step() -> void:
 		bases = ["","",""]
 		if side == 1:
 			inning += 1
+			lines[0].append(0)
 		side = 1-side
+		if side == 1:
+			lines[1].append(0)
 
 ## Return the current team totals.
 func summary() -> Dictionary:
-	return {"score":score.duplicate(),"hits":hits.duplicate(),"errors":errors.duplicate(),"pitches":pitches.duplicate(),"innings":inning}
+	return {"score":score.duplicate(),"hits":hits.duplicate(),"errors":errors.duplicate(),"pitches":pitches.duplicate(),"innings":inning,"line_score":lines.duplicate(true),"individual":individual.duplicate(true)}

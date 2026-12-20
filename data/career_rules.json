@@ -1,0 +1,241 @@
+{
+  "games_per_series": 3,
+  "series_per_season": 10,
+  "starting_cash": 620,
+  "weekly_attention": 10,
+  "fatigue_max": 100,
+  "starter_fatigue": 29,
+  "relief_fatigue_per_pitch": 1.15,
+  "between_game_recovery": 15,
+  "weekly_recovery_base": 12,
+  "recovery_per_rest": 4,
+  "marketing_revenue_each": 12,
+  "weekly_league_distribution": 62,
+  "win_revenue": 24,
+  "loss_revenue": 16,
+  "xp_per_appearance": 9,
+  "xp_per_training": 4,
+  "xp_curve": 40,
+  "level_cap": 10,
+  "mastery_stat_per_level": 1.0,
+  "fatigue_stat_penalty": 0.18,
+  "facility_max_level": 3,
+  "facilities": {
+    "training": {
+      "name": "Training Complex",
+      "cost": 120,
+      "weeks": 2,
+      "xp_per_training": 1
+    },
+    "analytics": {
+      "name": "Analytics Department",
+      "cost": 140,
+      "weeks": 2,
+      "scouting_sample_bonus": 3
+    },
+    "medical": {
+      "name": "Medical Department",
+      "cost": 130,
+      "weeks": 2,
+      "recovery_per_week": 5
+    },
+    "academy": {
+      "name": "Youth Academy",
+      "cost": 115,
+      "weeks": 3,
+      "rookie_xp": 20
+    }
+  },
+  "operators": [
+    {
+      "id": "p1",
+      "name": "Mara Vega",
+      "roles": [
+        "SP",
+        "RP"
+      ],
+      "salary": 13
+    },
+    {
+      "id": "p2",
+      "name": "Ian Mori",
+      "roles": [
+        "SP",
+        "RP"
+      ],
+      "salary": 13
+    },
+    {
+      "id": "p3",
+      "name": "Leonie Bell",
+      "roles": [
+        "SP",
+        "RP"
+      ],
+      "salary": 12
+    },
+    {
+      "id": "p4",
+      "name": "Alina Burke",
+      "roles": [
+        "RP"
+      ],
+      "salary": 9
+    },
+    {
+      "id": "p5",
+      "name": "Hector Reed",
+      "roles": [
+        "RP"
+      ],
+      "salary": 9
+    },
+    {
+      "id": "b1",
+      "name": "Tess Flores",
+      "roles": [
+        "C",
+        "DH"
+      ],
+      "salary": 10
+    },
+    {
+      "id": "b2",
+      "name": "Rita Zeller",
+      "roles": [
+        "1B",
+        "DH"
+      ],
+      "salary": 10
+    },
+    {
+      "id": "b3",
+      "name": "Bo Shaw",
+      "roles": [
+        "2B",
+        "SS"
+      ],
+      "salary": 11
+    },
+    {
+      "id": "b4",
+      "name": "Rei Dobson",
+      "roles": [
+        "3B",
+        "1B"
+      ],
+      "salary": 9
+    },
+    {
+      "id": "b5",
+      "name": "Laila Ward",
+      "roles": [
+        "SS",
+        "2B"
+      ],
+      "salary": 11
+    },
+    {
+      "id": "b6",
+      "name": "Jo Finch",
+      "roles": [
+        "LF",
+        "RF"
+      ],
+      "salary": 9
+    },
+    {
+      "id": "b7",
+      "name": "Mo Calder",
+      "roles": [
+        "CF",
+        "LF"
+      ],
+      "salary": 10
+    },
+    {
+      "id": "b8",
+      "name": "Mika West",
+      "roles": [
+        "RF",
+        "CF"
+      ],
+      "salary": 9
+    },
+    {
+      "id": "b9",
+      "name": "Emi Wardell",
+      "roles": [
+        "DH",
+        "1B"
+      ],
+      "salary": 8
+    }
+  ],
+  "league": [
+    {
+      "id": "user",
+      "name": "Harbour Aces",
+      "strength": 0.55
+    },
+    {
+      "id": "mon",
+      "name": "Monarchs",
+      "strength": 0.62
+    },
+    {
+      "id": "riv",
+      "name": "River Kings",
+      "strength": 0.52
+    },
+    {
+      "id": "com",
+      "name": "Comets",
+      "strength": 0.5
+    },
+    {
+      "id": "iron",
+      "name": "Ironworks",
+      "strength": 0.46
+    },
+    {
+      "id": "fox",
+      "name": "Red Foxes",
+      "strength": 0.4
+    }
+  ],
+  "market": {
+    "size": 6,
+    "weekly_churn": 3,
+    "salary_cap": 185,
+    "signing_fee": 0.1,
+    "refresh_cost": 15,
+    "release_penalty": 0.25,
+    "release_installments": 3,
+    "trade_threshold": 3,
+    "trade_variance": 0.05,
+    "salary_weight": 2,
+    "youth_promise_age": 24,
+    "minimum_promise_games": 2,
+    "rookie_salary": 5,
+    "rookie_years": 2,
+    "rookie_pool_size": 8,
+    "rival_trade_roster_limit": 14,
+    "opening_cash": 100,
+    "max_operator_age": 38,
+    "power_meta_threshold": 0.047,
+    "pitching_meta_threshold": 0.25
+  },
+  "meta_weights": {
+    "balanced": {},
+    "power": {
+      "power": 0.14,
+      "arm": 0.07
+    },
+    "pitching": {
+      "control": 0.14,
+      "movement": 0.09,
+      "eye": 0.08
+    }
+  }
+}

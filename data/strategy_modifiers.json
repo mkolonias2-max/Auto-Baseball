@@ -1,0 +1,23 @@
+{
+  "batting": {
+    "Balanced": {},
+    "Aggressive": {"swing_zone":0.07,"swing_ball":0.08},
+    "Small Ball": {"hit_base":0.03,"hr_base":-0.025},
+    "Power": {"hit_base":-0.035,"hr_base":0.05}
+  },
+  "pitching": {
+    "Balanced": {},
+    "Pitch to Contact": {"zone":0.065},
+    "Paint Corners": {"zone":-0.035},
+    "Pitch Around": {"zone":-0.075}
+  },
+  "running": {
+    "Conservative": {"advance":-0.19},
+    "Normal": {},
+    "Aggressive": {"advance":0.19}
+  },
+  "synergy": {
+    "Contact Line": {"stat":"contact","minimum":83,"count":5,"modifiers":{"hit_base":0.027}},
+    "Power Core": {"stat":"power","minimum":84,"count":4,"modifiers":{"hr_base":0.015}}
+  }
+}

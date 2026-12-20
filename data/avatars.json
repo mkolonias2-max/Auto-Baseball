@@ -1,0 +1,2715 @@
+{
+  "note": "Season-stamped, hand-rated alternate forms for gameplay. Numerical ratings are authored design estimates, not historical statistics. This fixed catalog does not grow between seasons.",
+  "players": [
+    {
+      "id": "josh_gibson",
+      "name": "Josh Gibson",
+      "positions": [
+        "C",
+        "1B",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1936,
+          "contact": 85,
+          "power": 99,
+          "eye": 85,
+          "speed": 51,
+          "fielding": 75,
+          "arm": 89
+        },
+        {
+          "year": 1937,
+          "contact": 90,
+          "power": 95,
+          "eye": 88,
+          "speed": 48,
+          "fielding": 79,
+          "arm": 88
+        },
+        {
+          "year": 1938,
+          "contact": 88,
+          "power": 99,
+          "eye": 87,
+          "speed": 49,
+          "fielding": 76,
+          "arm": 87
+        },
+        {
+          "year": 1943,
+          "contact": 87,
+          "power": 94,
+          "eye": 90,
+          "speed": 52,
+          "fielding": 77,
+          "arm": 87
+        },
+        {
+          "year": 1946,
+          "contact": 86,
+          "power": 96,
+          "eye": 86,
+          "speed": 53,
+          "fielding": 74,
+          "arm": 90
+        }
+      ]
+    },
+    {
+      "id": "johnny_bench",
+      "name": "Johnny Bench",
+      "positions": [
+        "C",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1969,
+          "contact": 75,
+          "power": 96,
+          "eye": 74,
+          "speed": 53,
+          "fielding": 95,
+          "arm": 99
+        },
+        {
+          "year": 1970,
+          "contact": 80,
+          "power": 92,
+          "eye": 77,
+          "speed": 50,
+          "fielding": 99,
+          "arm": 98
+        },
+        {
+          "year": 1972,
+          "contact": 78,
+          "power": 96,
+          "eye": 76,
+          "speed": 51,
+          "fielding": 96,
+          "arm": 97
+        },
+        {
+          "year": 1974,
+          "contact": 77,
+          "power": 91,
+          "eye": 79,
+          "speed": 54,
+          "fielding": 97,
+          "arm": 97
+        },
+        {
+          "year": 1976,
+          "contact": 76,
+          "power": 93,
+          "eye": 75,
+          "speed": 55,
+          "fielding": 94,
+          "arm": 100
+        }
+      ]
+    },
+    {
+      "id": "yogi_berra",
+      "name": "Yogi Berra",
+      "positions": [
+        "C",
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "L",
+      "forms": [
+        {
+          "year": 1950,
+          "contact": 87,
+          "power": 89,
+          "eye": 77,
+          "speed": 54,
+          "fielding": 88,
+          "arm": 87
+        },
+        {
+          "year": 1951,
+          "contact": 92,
+          "power": 85,
+          "eye": 80,
+          "speed": 51,
+          "fielding": 92,
+          "arm": 86
+        },
+        {
+          "year": 1954,
+          "contact": 90,
+          "power": 89,
+          "eye": 79,
+          "speed": 52,
+          "fielding": 89,
+          "arm": 85
+        },
+        {
+          "year": 1955,
+          "contact": 89,
+          "power": 84,
+          "eye": 82,
+          "speed": 55,
+          "fielding": 90,
+          "arm": 85
+        },
+        {
+          "year": 1956,
+          "contact": 88,
+          "power": 86,
+          "eye": 78,
+          "speed": 56,
+          "fielding": 87,
+          "arm": 88
+        }
+      ]
+    },
+    {
+      "id": "mike_piazza",
+      "name": "Mike Piazza",
+      "positions": [
+        "C",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1993,
+          "contact": 86,
+          "power": 98,
+          "eye": 76,
+          "speed": 47,
+          "fielding": 70,
+          "arm": 61
+        },
+        {
+          "year": 1995,
+          "contact": 91,
+          "power": 94,
+          "eye": 79,
+          "speed": 44,
+          "fielding": 74,
+          "arm": 60
+        },
+        {
+          "year": 1996,
+          "contact": 89,
+          "power": 98,
+          "eye": 78,
+          "speed": 45,
+          "fielding": 71,
+          "arm": 59
+        },
+        {
+          "year": 1997,
+          "contact": 88,
+          "power": 93,
+          "eye": 81,
+          "speed": 48,
+          "fielding": 72,
+          "arm": 59
+        },
+        {
+          "year": 2000,
+          "contact": 87,
+          "power": 95,
+          "eye": 77,
+          "speed": 49,
+          "fielding": 69,
+          "arm": 62
+        }
+      ]
+    },
+    {
+      "id": "ivan_rodriguez",
+      "name": "Iván Rodríguez",
+      "positions": [
+        "C",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1996,
+          "contact": 84,
+          "power": 85,
+          "eye": 60,
+          "speed": 69,
+          "fielding": 97,
+          "arm": 100
+        },
+        {
+          "year": 1997,
+          "contact": 89,
+          "power": 81,
+          "eye": 63,
+          "speed": 66,
+          "fielding": 100,
+          "arm": 99
+        },
+        {
+          "year": 1998,
+          "contact": 87,
+          "power": 85,
+          "eye": 62,
+          "speed": 67,
+          "fielding": 98,
+          "arm": 98
+        },
+        {
+          "year": 1999,
+          "contact": 86,
+          "power": 80,
+          "eye": 65,
+          "speed": 70,
+          "fielding": 99,
+          "arm": 98
+        },
+        {
+          "year": 2000,
+          "contact": 85,
+          "power": 82,
+          "eye": 61,
+          "speed": 71,
+          "fielding": 96,
+          "arm": 100
+        }
+      ]
+    },
+    {
+      "id": "lou_gehrig",
+      "name": "Lou Gehrig",
+      "positions": [
+        "1B",
+        "DH"
+      ],
+      "hand": "L",
+      "forms": [
+        {
+          "year": 1927,
+          "contact": 92,
+          "power": 100,
+          "eye": 91,
+          "speed": 65,
+          "fielding": 78,
+          "arm": 70
+        },
+        {
+          "year": 1930,
+          "contact": 97,
+          "power": 97,
+          "eye": 94,
+          "speed": 62,
+          "fielding": 82,
+          "arm": 69
+        },
+        {
+          "year": 1931,
+          "contact": 95,
+          "power": 100,
+          "eye": 93,
+          "speed": 63,
+          "fielding": 79,
+          "arm": 68
+        },
+        {
+          "year": 1934,
+          "contact": 94,
+          "power": 96,
+          "eye": 96,
+          "speed": 66,
+          "fielding": 80,
+          "arm": 68
+        },
+        {
+          "year": 1936,
+          "contact": 93,
+          "power": 98,
+          "eye": 92,
+          "speed": 67,
+          "fielding": 77,
+          "arm": 71
+        }
+      ]
+    },
+    {
+      "id": "albert_pujols",
+      "name": "Albert Pujols",
+      "positions": [
+        "1B",
+        "3B",
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 2001,
+          "contact": 88,
+          "power": 91,
+          "eye": 85,
+          "speed": 67,
+          "fielding": 78,
+          "arm": 78
+        },
+        {
+          "year": 2003,
+          "contact": 97,
+          "power": 96,
+          "eye": 91,
+          "speed": 62,
+          "fielding": 80,
+          "arm": 76
+        },
+        {
+          "year": 2006,
+          "contact": 96,
+          "power": 99,
+          "eye": 93,
+          "speed": 59,
+          "fielding": 90,
+          "arm": 70
+        },
+        {
+          "year": 2008,
+          "contact": 98,
+          "power": 95,
+          "eye": 96,
+          "speed": 56,
+          "fielding": 86,
+          "arm": 68
+        },
+        {
+          "year": 2009,
+          "contact": 95,
+          "power": 98,
+          "eye": 97,
+          "speed": 53,
+          "fielding": 88,
+          "arm": 67
+        }
+      ]
+    },
+    {
+      "id": "jeff_bagwell",
+      "name": "Jeff Bagwell",
+      "positions": [
+        "1B",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1994,
+          "contact": 86,
+          "power": 95,
+          "eye": 92,
+          "speed": 78,
+          "fielding": 83,
+          "arm": 71
+        },
+        {
+          "year": 1996,
+          "contact": 91,
+          "power": 91,
+          "eye": 95,
+          "speed": 75,
+          "fielding": 87,
+          "arm": 70
+        },
+        {
+          "year": 1997,
+          "contact": 89,
+          "power": 95,
+          "eye": 94,
+          "speed": 76,
+          "fielding": 84,
+          "arm": 69
+        },
+        {
+          "year": 1999,
+          "contact": 88,
+          "power": 90,
+          "eye": 97,
+          "speed": 79,
+          "fielding": 85,
+          "arm": 69
+        },
+        {
+          "year": 2000,
+          "contact": 87,
+          "power": 92,
+          "eye": 93,
+          "speed": 80,
+          "fielding": 82,
+          "arm": 72
+        }
+      ]
+    },
+    {
+      "id": "joey_votto",
+      "name": "Joey Votto",
+      "positions": [
+        "1B",
+        "DH"
+      ],
+      "hand": "L",
+      "forms": [
+        {
+          "year": 2010,
+          "contact": 85,
+          "power": 88,
+          "eye": 97,
+          "speed": 54,
+          "fielding": 79,
+          "arm": 68
+        },
+        {
+          "year": 2012,
+          "contact": 90,
+          "power": 84,
+          "eye": 100,
+          "speed": 51,
+          "fielding": 83,
+          "arm": 67
+        },
+        {
+          "year": 2015,
+          "contact": 88,
+          "power": 88,
+          "eye": 99,
+          "speed": 52,
+          "fielding": 80,
+          "arm": 66
+        },
+        {
+          "year": 2017,
+          "contact": 87,
+          "power": 83,
+          "eye": 100,
+          "speed": 55,
+          "fielding": 81,
+          "arm": 66
+        },
+        {
+          "year": 2021,
+          "contact": 86,
+          "power": 85,
+          "eye": 98,
+          "speed": 56,
+          "fielding": 78,
+          "arm": 69
+        }
+      ]
+    },
+    {
+      "id": "jackie_robinson",
+      "name": "Jackie Robinson",
+      "positions": [
+        "2B",
+        "1B",
+        "3B",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1947,
+          "contact": 91,
+          "power": 77,
+          "eye": 85,
+          "speed": 95,
+          "fielding": 90,
+          "arm": 80
+        },
+        {
+          "year": 1949,
+          "contact": 96,
+          "power": 73,
+          "eye": 88,
+          "speed": 92,
+          "fielding": 94,
+          "arm": 79
+        },
+        {
+          "year": 1950,
+          "contact": 94,
+          "power": 77,
+          "eye": 87,
+          "speed": 93,
+          "fielding": 91,
+          "arm": 78
+        },
+        {
+          "year": 1951,
+          "contact": 93,
+          "power": 72,
+          "eye": 90,
+          "speed": 96,
+          "fielding": 92,
+          "arm": 78
+        },
+        {
+          "year": 1952,
+          "contact": 92,
+          "power": 74,
+          "eye": 86,
+          "speed": 97,
+          "fielding": 89,
+          "arm": 81
+        }
+      ]
+    },
+    {
+      "id": "joe_morgan",
+      "name": "Joe Morgan",
+      "positions": [
+        "2B",
+        "DH"
+      ],
+      "hand": "L",
+      "forms": [
+        {
+          "year": 1972,
+          "contact": 83,
+          "power": 85,
+          "eye": 96,
+          "speed": 96,
+          "fielding": 89,
+          "arm": 77
+        },
+        {
+          "year": 1973,
+          "contact": 88,
+          "power": 81,
+          "eye": 99,
+          "speed": 93,
+          "fielding": 93,
+          "arm": 76
+        },
+        {
+          "year": 1974,
+          "contact": 86,
+          "power": 85,
+          "eye": 98,
+          "speed": 94,
+          "fielding": 90,
+          "arm": 75
+        },
+        {
+          "year": 1975,
+          "contact": 85,
+          "power": 80,
+          "eye": 100,
+          "speed": 97,
+          "fielding": 91,
+          "arm": 75
+        },
+        {
+          "year": 1976,
+          "contact": 84,
+          "power": 82,
+          "eye": 97,
+          "speed": 98,
+          "fielding": 88,
+          "arm": 78
+        }
+      ]
+    },
+    {
+      "id": "rogers_hornsby",
+      "name": "Rogers Hornsby",
+      "positions": [
+        "2B",
+        "SS",
+        "3B",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1921,
+          "contact": 97,
+          "power": 94,
+          "eye": 88,
+          "speed": 62,
+          "fielding": 84,
+          "arm": 79
+        },
+        {
+          "year": 1922,
+          "contact": 100,
+          "power": 90,
+          "eye": 91,
+          "speed": 59,
+          "fielding": 88,
+          "arm": 78
+        },
+        {
+          "year": 1924,
+          "contact": 100,
+          "power": 94,
+          "eye": 90,
+          "speed": 60,
+          "fielding": 85,
+          "arm": 77
+        },
+        {
+          "year": 1925,
+          "contact": 99,
+          "power": 89,
+          "eye": 93,
+          "speed": 63,
+          "fielding": 86,
+          "arm": 77
+        },
+        {
+          "year": 1929,
+          "contact": 98,
+          "power": 91,
+          "eye": 89,
+          "speed": 64,
+          "fielding": 83,
+          "arm": 80
+        }
+      ]
+    },
+    {
+      "id": "roberto_alomar",
+      "name": "Roberto Alomar",
+      "positions": [
+        "2B",
+        "DH"
+      ],
+      "hand": "S",
+      "forms": [
+        {
+          "year": 1991,
+          "contact": 87,
+          "power": 78,
+          "eye": 80,
+          "speed": 86,
+          "fielding": 94,
+          "arm": 84
+        },
+        {
+          "year": 1992,
+          "contact": 92,
+          "power": 74,
+          "eye": 83,
+          "speed": 83,
+          "fielding": 98,
+          "arm": 83
+        },
+        {
+          "year": 1993,
+          "contact": 90,
+          "power": 78,
+          "eye": 82,
+          "speed": 84,
+          "fielding": 95,
+          "arm": 82
+        },
+        {
+          "year": 1999,
+          "contact": 89,
+          "power": 73,
+          "eye": 85,
+          "speed": 87,
+          "fielding": 96,
+          "arm": 82
+        },
+        {
+          "year": 2001,
+          "contact": 88,
+          "power": 75,
+          "eye": 81,
+          "speed": 88,
+          "fielding": 93,
+          "arm": 85
+        }
+      ]
+    },
+    {
+      "id": "mike_schmidt",
+      "name": "Mike Schmidt",
+      "positions": [
+        "3B",
+        "1B",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1974,
+          "contact": 74,
+          "power": 100,
+          "eye": 92,
+          "speed": 64,
+          "fielding": 95,
+          "arm": 95
+        },
+        {
+          "year": 1976,
+          "contact": 79,
+          "power": 96,
+          "eye": 95,
+          "speed": 61,
+          "fielding": 99,
+          "arm": 94
+        },
+        {
+          "year": 1980,
+          "contact": 77,
+          "power": 100,
+          "eye": 94,
+          "speed": 62,
+          "fielding": 96,
+          "arm": 93
+        },
+        {
+          "year": 1981,
+          "contact": 76,
+          "power": 95,
+          "eye": 97,
+          "speed": 65,
+          "fielding": 97,
+          "arm": 93
+        },
+        {
+          "year": 1986,
+          "contact": 75,
+          "power": 97,
+          "eye": 93,
+          "speed": 66,
+          "fielding": 94,
+          "arm": 96
+        }
+      ]
+    },
+    {
+      "id": "george_brett",
+      "name": "George Brett",
+      "positions": [
+        "3B",
+        "1B",
+        "DH"
+      ],
+      "hand": "L",
+      "forms": [
+        {
+          "year": 1976,
+          "contact": 95,
+          "power": 89,
+          "eye": 82,
+          "speed": 76,
+          "fielding": 82,
+          "arm": 84
+        },
+        {
+          "year": 1979,
+          "contact": 100,
+          "power": 85,
+          "eye": 85,
+          "speed": 73,
+          "fielding": 86,
+          "arm": 83
+        },
+        {
+          "year": 1980,
+          "contact": 98,
+          "power": 89,
+          "eye": 84,
+          "speed": 74,
+          "fielding": 83,
+          "arm": 82
+        },
+        {
+          "year": 1985,
+          "contact": 97,
+          "power": 84,
+          "eye": 87,
+          "speed": 77,
+          "fielding": 84,
+          "arm": 82
+        },
+        {
+          "year": 1990,
+          "contact": 96,
+          "power": 86,
+          "eye": 83,
+          "speed": 78,
+          "fielding": 81,
+          "arm": 85
+        }
+      ]
+    },
+    {
+      "id": "adrian_beltre",
+      "name": "Adrián Beltré",
+      "positions": [
+        "3B",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 2000,
+          "contact": 85,
+          "power": 93,
+          "eye": 67,
+          "speed": 61,
+          "fielding": 96,
+          "arm": 96
+        },
+        {
+          "year": 2004,
+          "contact": 90,
+          "power": 89,
+          "eye": 70,
+          "speed": 58,
+          "fielding": 100,
+          "arm": 95
+        },
+        {
+          "year": 2010,
+          "contact": 88,
+          "power": 93,
+          "eye": 69,
+          "speed": 59,
+          "fielding": 97,
+          "arm": 94
+        },
+        {
+          "year": 2011,
+          "contact": 87,
+          "power": 88,
+          "eye": 72,
+          "speed": 62,
+          "fielding": 98,
+          "arm": 94
+        },
+        {
+          "year": 2012,
+          "contact": 86,
+          "power": 90,
+          "eye": 68,
+          "speed": 63,
+          "fielding": 95,
+          "arm": 97
+        }
+      ]
+    },
+    {
+      "id": "chipper_jones",
+      "name": "Chipper Jones",
+      "positions": [
+        "3B",
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "S",
+      "forms": [
+        {
+          "year": 1999,
+          "contact": 92,
+          "power": 94,
+          "eye": 94,
+          "speed": 68,
+          "fielding": 82,
+          "arm": 84
+        },
+        {
+          "year": 2000,
+          "contact": 97,
+          "power": 90,
+          "eye": 97,
+          "speed": 65,
+          "fielding": 86,
+          "arm": 83
+        },
+        {
+          "year": 2001,
+          "contact": 95,
+          "power": 94,
+          "eye": 96,
+          "speed": 66,
+          "fielding": 83,
+          "arm": 82
+        },
+        {
+          "year": 2007,
+          "contact": 94,
+          "power": 89,
+          "eye": 99,
+          "speed": 69,
+          "fielding": 84,
+          "arm": 82
+        },
+        {
+          "year": 2008,
+          "contact": 93,
+          "power": 91,
+          "eye": 95,
+          "speed": 70,
+          "fielding": 81,
+          "arm": 85
+        }
+      ]
+    },
+    {
+      "id": "honus_wagner",
+      "name": "Honus Wagner",
+      "positions": [
+        "SS",
+        "1B",
+        "3B",
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1901,
+          "contact": 95,
+          "power": 76,
+          "eye": 85,
+          "speed": 95,
+          "fielding": 95,
+          "arm": 96
+        },
+        {
+          "year": 1904,
+          "contact": 100,
+          "power": 72,
+          "eye": 88,
+          "speed": 92,
+          "fielding": 99,
+          "arm": 95
+        },
+        {
+          "year": 1907,
+          "contact": 98,
+          "power": 76,
+          "eye": 87,
+          "speed": 93,
+          "fielding": 96,
+          "arm": 94
+        },
+        {
+          "year": 1908,
+          "contact": 97,
+          "power": 71,
+          "eye": 90,
+          "speed": 96,
+          "fielding": 97,
+          "arm": 94
+        },
+        {
+          "year": 1909,
+          "contact": 96,
+          "power": 73,
+          "eye": 86,
+          "speed": 97,
+          "fielding": 94,
+          "arm": 97
+        }
+      ]
+    },
+    {
+      "id": "ozzie_smith",
+      "name": "Ozzie Smith",
+      "positions": [
+        "SS",
+        "DH"
+      ],
+      "hand": "S",
+      "forms": [
+        {
+          "year": 1982,
+          "contact": 74,
+          "power": 42,
+          "eye": 81,
+          "speed": 89,
+          "fielding": 99,
+          "arm": 86
+        },
+        {
+          "year": 1985,
+          "contact": 79,
+          "power": 38,
+          "eye": 84,
+          "speed": 86,
+          "fielding": 100,
+          "arm": 85
+        },
+        {
+          "year": 1987,
+          "contact": 77,
+          "power": 42,
+          "eye": 83,
+          "speed": 87,
+          "fielding": 100,
+          "arm": 84
+        },
+        {
+          "year": 1989,
+          "contact": 76,
+          "power": 37,
+          "eye": 86,
+          "speed": 90,
+          "fielding": 100,
+          "arm": 84
+        },
+        {
+          "year": 1991,
+          "contact": 75,
+          "power": 39,
+          "eye": 82,
+          "speed": 91,
+          "fielding": 98,
+          "arm": 87
+        }
+      ]
+    },
+    {
+      "id": "cal_ripken",
+      "name": "Cal Ripken Jr.",
+      "positions": [
+        "SS",
+        "3B",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1983,
+          "contact": 82,
+          "power": 91,
+          "eye": 80,
+          "speed": 53,
+          "fielding": 95,
+          "arm": 95
+        },
+        {
+          "year": 1984,
+          "contact": 87,
+          "power": 87,
+          "eye": 83,
+          "speed": 50,
+          "fielding": 99,
+          "arm": 94
+        },
+        {
+          "year": 1989,
+          "contact": 85,
+          "power": 91,
+          "eye": 82,
+          "speed": 51,
+          "fielding": 96,
+          "arm": 93
+        },
+        {
+          "year": 1991,
+          "contact": 84,
+          "power": 86,
+          "eye": 85,
+          "speed": 54,
+          "fielding": 97,
+          "arm": 93
+        },
+        {
+          "year": 1994,
+          "contact": 83,
+          "power": 88,
+          "eye": 81,
+          "speed": 55,
+          "fielding": 94,
+          "arm": 96
+        }
+      ]
+    },
+    {
+      "id": "alex_rodriguez",
+      "name": "Alex Rodriguez",
+      "positions": [
+        "SS",
+        "3B",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1996,
+          "contact": 87,
+          "power": 100,
+          "eye": 84,
+          "speed": 86,
+          "fielding": 89,
+          "arm": 94
+        },
+        {
+          "year": 1998,
+          "contact": 92,
+          "power": 97,
+          "eye": 87,
+          "speed": 83,
+          "fielding": 93,
+          "arm": 93
+        },
+        {
+          "year": 2001,
+          "contact": 90,
+          "power": 100,
+          "eye": 86,
+          "speed": 84,
+          "fielding": 90,
+          "arm": 92
+        },
+        {
+          "year": 2005,
+          "contact": 89,
+          "power": 96,
+          "eye": 89,
+          "speed": 87,
+          "fielding": 91,
+          "arm": 92
+        },
+        {
+          "year": 2007,
+          "contact": 88,
+          "power": 98,
+          "eye": 85,
+          "speed": 88,
+          "fielding": 88,
+          "arm": 95
+        }
+      ]
+    },
+    {
+      "id": "derek_jeter",
+      "name": "Derek Jeter",
+      "positions": [
+        "SS",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1998,
+          "contact": 92,
+          "power": 78,
+          "eye": 80,
+          "speed": 87,
+          "fielding": 70,
+          "arm": 83
+        },
+        {
+          "year": 1999,
+          "contact": 97,
+          "power": 74,
+          "eye": 83,
+          "speed": 84,
+          "fielding": 74,
+          "arm": 82
+        },
+        {
+          "year": 2000,
+          "contact": 95,
+          "power": 78,
+          "eye": 82,
+          "speed": 85,
+          "fielding": 71,
+          "arm": 81
+        },
+        {
+          "year": 2006,
+          "contact": 94,
+          "power": 73,
+          "eye": 85,
+          "speed": 88,
+          "fielding": 72,
+          "arm": 81
+        },
+        {
+          "year": 2009,
+          "contact": 93,
+          "power": 75,
+          "eye": 81,
+          "speed": 89,
+          "fielding": 69,
+          "arm": 84
+        }
+      ]
+    },
+    {
+      "id": "babe_ruth",
+      "name": "Babe Ruth",
+      "positions": [
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "L",
+      "forms": [
+        {
+          "year": 1920,
+          "contact": 94,
+          "power": 100,
+          "eye": 97,
+          "speed": 59,
+          "fielding": 75,
+          "arm": 94
+        },
+        {
+          "year": 1921,
+          "contact": 99,
+          "power": 99,
+          "eye": 100,
+          "speed": 56,
+          "fielding": 79,
+          "arm": 93
+        },
+        {
+          "year": 1923,
+          "contact": 97,
+          "power": 100,
+          "eye": 99,
+          "speed": 57,
+          "fielding": 76,
+          "arm": 92
+        },
+        {
+          "year": 1927,
+          "contact": 96,
+          "power": 98,
+          "eye": 100,
+          "speed": 60,
+          "fielding": 77,
+          "arm": 92
+        },
+        {
+          "year": 1931,
+          "contact": 95,
+          "power": 100,
+          "eye": 98,
+          "speed": 61,
+          "fielding": 74,
+          "arm": 95
+        }
+      ]
+    },
+    {
+      "id": "barry_bonds",
+      "name": "Barry Bonds",
+      "positions": [
+        "LF",
+        "DH"
+      ],
+      "hand": "L",
+      "forms": [
+        {
+          "year": 1990,
+          "contact": 87,
+          "power": 89,
+          "eye": 89,
+          "speed": 94,
+          "fielding": 94,
+          "arm": 75,
+          "positions": [
+            "LF",
+            "CF",
+            "DH"
+          ]
+        },
+        {
+          "year": 1993,
+          "contact": 93,
+          "power": 96,
+          "eye": 95,
+          "speed": 88,
+          "fielding": 94,
+          "arm": 76
+        },
+        {
+          "year": 2001,
+          "contact": 92,
+          "power": 100,
+          "eye": 97,
+          "speed": 69,
+          "fielding": 84,
+          "arm": 68
+        },
+        {
+          "year": 2002,
+          "contact": 98,
+          "power": 99,
+          "eye": 99,
+          "speed": 67,
+          "fielding": 80,
+          "arm": 66
+        },
+        {
+          "year": 2004,
+          "contact": 97,
+          "power": 98,
+          "eye": 100,
+          "speed": 59,
+          "fielding": 74,
+          "arm": 61
+        }
+      ]
+    },
+    {
+      "id": "ted_williams",
+      "name": "Ted Williams",
+      "positions": [
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "L",
+      "forms": [
+        {
+          "year": 1941,
+          "contact": 97,
+          "power": 100,
+          "eye": 98,
+          "speed": 55,
+          "fielding": 73,
+          "arm": 70
+        },
+        {
+          "year": 1942,
+          "contact": 100,
+          "power": 97,
+          "eye": 100,
+          "speed": 52,
+          "fielding": 77,
+          "arm": 69
+        },
+        {
+          "year": 1946,
+          "contact": 100,
+          "power": 100,
+          "eye": 100,
+          "speed": 53,
+          "fielding": 74,
+          "arm": 68
+        },
+        {
+          "year": 1949,
+          "contact": 99,
+          "power": 96,
+          "eye": 100,
+          "speed": 56,
+          "fielding": 75,
+          "arm": 68
+        },
+        {
+          "year": 1957,
+          "contact": 98,
+          "power": 98,
+          "eye": 99,
+          "speed": 57,
+          "fielding": 72,
+          "arm": 71
+        }
+      ]
+    },
+    {
+      "id": "rickey_henderson",
+      "name": "Rickey Henderson",
+      "positions": [
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1980,
+          "contact": 81,
+          "power": 80,
+          "eye": 92,
+          "speed": 100,
+          "fielding": 88,
+          "arm": 78
+        },
+        {
+          "year": 1982,
+          "contact": 86,
+          "power": 76,
+          "eye": 95,
+          "speed": 98,
+          "fielding": 92,
+          "arm": 77
+        },
+        {
+          "year": 1985,
+          "contact": 84,
+          "power": 80,
+          "eye": 94,
+          "speed": 99,
+          "fielding": 89,
+          "arm": 76
+        },
+        {
+          "year": 1989,
+          "contact": 83,
+          "power": 75,
+          "eye": 97,
+          "speed": 100,
+          "fielding": 90,
+          "arm": 76
+        },
+        {
+          "year": 1990,
+          "contact": 82,
+          "power": 77,
+          "eye": 93,
+          "speed": 100,
+          "fielding": 87,
+          "arm": 79
+        }
+      ]
+    },
+    {
+      "id": "willie_mays",
+      "name": "Willie Mays",
+      "positions": [
+        "1B",
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1954,
+          "contact": 92,
+          "power": 98,
+          "eye": 86,
+          "speed": 95,
+          "fielding": 98,
+          "arm": 98
+        },
+        {
+          "year": 1955,
+          "contact": 97,
+          "power": 94,
+          "eye": 89,
+          "speed": 92,
+          "fielding": 100,
+          "arm": 97
+        },
+        {
+          "year": 1962,
+          "contact": 95,
+          "power": 98,
+          "eye": 88,
+          "speed": 93,
+          "fielding": 99,
+          "arm": 96
+        },
+        {
+          "year": 1964,
+          "contact": 94,
+          "power": 93,
+          "eye": 91,
+          "speed": 96,
+          "fielding": 100,
+          "arm": 96
+        },
+        {
+          "year": 1965,
+          "contact": 93,
+          "power": 95,
+          "eye": 87,
+          "speed": 97,
+          "fielding": 97,
+          "arm": 99
+        }
+      ]
+    },
+    {
+      "id": "ken_griffey",
+      "name": "Ken Griffey Jr.",
+      "positions": [
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "L",
+      "forms": [
+        {
+          "year": 1993,
+          "contact": 87,
+          "power": 100,
+          "eye": 85,
+          "speed": 83,
+          "fielding": 97,
+          "arm": 95
+        },
+        {
+          "year": 1994,
+          "contact": 92,
+          "power": 97,
+          "eye": 88,
+          "speed": 80,
+          "fielding": 100,
+          "arm": 94
+        },
+        {
+          "year": 1996,
+          "contact": 90,
+          "power": 100,
+          "eye": 87,
+          "speed": 81,
+          "fielding": 98,
+          "arm": 93
+        },
+        {
+          "year": 1997,
+          "contact": 89,
+          "power": 96,
+          "eye": 90,
+          "speed": 84,
+          "fielding": 99,
+          "arm": 93
+        },
+        {
+          "year": 1998,
+          "contact": 88,
+          "power": 98,
+          "eye": 86,
+          "speed": 85,
+          "fielding": 96,
+          "arm": 96
+        }
+      ]
+    },
+    {
+      "id": "mickey_mantle",
+      "name": "Mickey Mantle",
+      "positions": [
+        "1B",
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "S",
+      "forms": [
+        {
+          "year": 1955,
+          "contact": 89,
+          "power": 100,
+          "eye": 96,
+          "speed": 88,
+          "fielding": 86,
+          "arm": 90
+        },
+        {
+          "year": 1956,
+          "contact": 94,
+          "power": 97,
+          "eye": 99,
+          "speed": 85,
+          "fielding": 90,
+          "arm": 89
+        },
+        {
+          "year": 1957,
+          "contact": 92,
+          "power": 100,
+          "eye": 98,
+          "speed": 86,
+          "fielding": 87,
+          "arm": 88
+        },
+        {
+          "year": 1961,
+          "contact": 91,
+          "power": 96,
+          "eye": 100,
+          "speed": 89,
+          "fielding": 88,
+          "arm": 88
+        },
+        {
+          "year": 1962,
+          "contact": 90,
+          "power": 98,
+          "eye": 97,
+          "speed": 90,
+          "fielding": 85,
+          "arm": 91
+        }
+      ]
+    },
+    {
+      "id": "mike_trout",
+      "name": "Mike Trout",
+      "positions": [
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 2012,
+          "contact": 92,
+          "power": 90,
+          "eye": 87,
+          "speed": 100,
+          "fielding": 95,
+          "arm": 80
+        },
+        {
+          "year": 2013,
+          "contact": 94,
+          "power": 92,
+          "eye": 91,
+          "speed": 97,
+          "fielding": 91,
+          "arm": 81
+        },
+        {
+          "year": 2016,
+          "contact": 94,
+          "power": 94,
+          "eye": 96,
+          "speed": 93,
+          "fielding": 90,
+          "arm": 81
+        },
+        {
+          "year": 2018,
+          "contact": 93,
+          "power": 96,
+          "eye": 98,
+          "speed": 89,
+          "fielding": 88,
+          "arm": 79
+        },
+        {
+          "year": 2019,
+          "contact": 91,
+          "power": 99,
+          "eye": 98,
+          "speed": 85,
+          "fielding": 83,
+          "arm": 78
+        }
+      ]
+    },
+    {
+      "id": "ty_cobb",
+      "name": "Ty Cobb",
+      "positions": [
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "L",
+      "forms": [
+        {
+          "year": 1909,
+          "contact": 98,
+          "power": 70,
+          "eye": 86,
+          "speed": 99,
+          "fielding": 84,
+          "arm": 79
+        },
+        {
+          "year": 1911,
+          "contact": 100,
+          "power": 66,
+          "eye": 89,
+          "speed": 96,
+          "fielding": 88,
+          "arm": 78
+        },
+        {
+          "year": 1912,
+          "contact": 100,
+          "power": 70,
+          "eye": 88,
+          "speed": 97,
+          "fielding": 85,
+          "arm": 77
+        },
+        {
+          "year": 1915,
+          "contact": 100,
+          "power": 65,
+          "eye": 91,
+          "speed": 100,
+          "fielding": 86,
+          "arm": 77
+        },
+        {
+          "year": 1917,
+          "contact": 99,
+          "power": 67,
+          "eye": 87,
+          "speed": 100,
+          "fielding": 83,
+          "arm": 80
+        }
+      ]
+    },
+    {
+      "id": "roberto_clemente",
+      "name": "Roberto Clemente",
+      "positions": [
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1961,
+          "contact": 95,
+          "power": 81,
+          "eye": 66,
+          "speed": 75,
+          "fielding": 97,
+          "arm": 100
+        },
+        {
+          "year": 1964,
+          "contact": 100,
+          "power": 77,
+          "eye": 69,
+          "speed": 72,
+          "fielding": 100,
+          "arm": 100
+        },
+        {
+          "year": 1966,
+          "contact": 98,
+          "power": 81,
+          "eye": 68,
+          "speed": 73,
+          "fielding": 98,
+          "arm": 99
+        },
+        {
+          "year": 1967,
+          "contact": 97,
+          "power": 76,
+          "eye": 71,
+          "speed": 76,
+          "fielding": 99,
+          "arm": 99
+        },
+        {
+          "year": 1969,
+          "contact": 96,
+          "power": 78,
+          "eye": 67,
+          "speed": 77,
+          "fielding": 96,
+          "arm": 100
+        }
+      ]
+    },
+    {
+      "id": "ichiro_suzuki",
+      "name": "Ichiro Suzuki",
+      "positions": [
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "L",
+      "forms": [
+        {
+          "year": 2001,
+          "contact": 98,
+          "power": 60,
+          "eye": 68,
+          "speed": 98,
+          "fielding": 96,
+          "arm": 98
+        },
+        {
+          "year": 2004,
+          "contact": 100,
+          "power": 58,
+          "eye": 67,
+          "speed": 97,
+          "fielding": 98,
+          "arm": 98
+        },
+        {
+          "year": 2007,
+          "contact": 99,
+          "power": 58,
+          "eye": 70,
+          "speed": 96,
+          "fielding": 99,
+          "arm": 98
+        },
+        {
+          "year": 2009,
+          "contact": 99,
+          "power": 60,
+          "eye": 64,
+          "speed": 91,
+          "fielding": 97,
+          "arm": 97
+        },
+        {
+          "year": 2010,
+          "contact": 98,
+          "power": 56,
+          "eye": 63,
+          "speed": 88,
+          "fielding": 96,
+          "arm": 96
+        }
+      ]
+    },
+    {
+      "id": "tony_gwynn",
+      "name": "Tony Gwynn",
+      "positions": [
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "L",
+      "forms": [
+        {
+          "year": 1984,
+          "contact": 98,
+          "power": 63,
+          "eye": 86,
+          "speed": 76,
+          "fielding": 85,
+          "arm": 86
+        },
+        {
+          "year": 1987,
+          "contact": 100,
+          "power": 59,
+          "eye": 89,
+          "speed": 73,
+          "fielding": 89,
+          "arm": 85
+        },
+        {
+          "year": 1989,
+          "contact": 100,
+          "power": 63,
+          "eye": 88,
+          "speed": 74,
+          "fielding": 86,
+          "arm": 84
+        },
+        {
+          "year": 1994,
+          "contact": 100,
+          "power": 58,
+          "eye": 91,
+          "speed": 77,
+          "fielding": 87,
+          "arm": 84
+        },
+        {
+          "year": 1997,
+          "contact": 99,
+          "power": 60,
+          "eye": 87,
+          "speed": 78,
+          "fielding": 84,
+          "arm": 87
+        }
+      ]
+    },
+    {
+      "id": "hank_aaron",
+      "name": "Hank Aaron",
+      "positions": [
+        "1B",
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1957,
+          "contact": 92,
+          "power": 100,
+          "eye": 88,
+          "speed": 76,
+          "fielding": 86,
+          "arm": 90
+        },
+        {
+          "year": 1959,
+          "contact": 97,
+          "power": 97,
+          "eye": 91,
+          "speed": 73,
+          "fielding": 90,
+          "arm": 89
+        },
+        {
+          "year": 1963,
+          "contact": 95,
+          "power": 100,
+          "eye": 90,
+          "speed": 74,
+          "fielding": 87,
+          "arm": 88
+        },
+        {
+          "year": 1971,
+          "contact": 94,
+          "power": 96,
+          "eye": 93,
+          "speed": 77,
+          "fielding": 88,
+          "arm": 88
+        },
+        {
+          "year": 1973,
+          "contact": 93,
+          "power": 98,
+          "eye": 89,
+          "speed": 78,
+          "fielding": 85,
+          "arm": 91
+        }
+      ]
+    },
+    {
+      "id": "frank_robinson",
+      "name": "Frank Robinson",
+      "positions": [
+        "1B",
+        "LF",
+        "CF",
+        "RF",
+        "DH"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1961,
+          "contact": 90,
+          "power": 98,
+          "eye": 87,
+          "speed": 74,
+          "fielding": 82,
+          "arm": 84
+        },
+        {
+          "year": 1962,
+          "contact": 95,
+          "power": 94,
+          "eye": 90,
+          "speed": 71,
+          "fielding": 86,
+          "arm": 83
+        },
+        {
+          "year": 1966,
+          "contact": 93,
+          "power": 98,
+          "eye": 89,
+          "speed": 72,
+          "fielding": 83,
+          "arm": 82
+        },
+        {
+          "year": 1967,
+          "contact": 92,
+          "power": 93,
+          "eye": 92,
+          "speed": 75,
+          "fielding": 84,
+          "arm": 82
+        },
+        {
+          "year": 1969,
+          "contact": 91,
+          "power": 95,
+          "eye": 88,
+          "speed": 76,
+          "fielding": 81,
+          "arm": 85
+        }
+      ]
+    },
+    {
+      "id": "tim_lincecum",
+      "name": "Tim Lincecum",
+      "positions": [
+        "SP"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 2008,
+          "velocity": 93,
+          "control": 86,
+          "movement": 98,
+          "stamina": 89
+        },
+        {
+          "year": 2009,
+          "velocity": 94,
+          "control": 88,
+          "movement": 99,
+          "stamina": 90
+        },
+        {
+          "year": 2010,
+          "velocity": 90,
+          "control": 83,
+          "movement": 96,
+          "stamina": 87
+        },
+        {
+          "year": 2011,
+          "velocity": 90,
+          "control": 84,
+          "movement": 95,
+          "stamina": 84
+        },
+        {
+          "year": 2012,
+          "velocity": 86,
+          "control": 77,
+          "movement": 91,
+          "stamina": 76
+        }
+      ]
+    },
+    {
+      "id": "pedro_martinez",
+      "name": "Pedro Martínez",
+      "positions": [
+        "SP"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1997,
+          "velocity": 98,
+          "control": 94,
+          "movement": 97,
+          "stamina": 94
+        },
+        {
+          "year": 1999,
+          "velocity": 98,
+          "control": 99,
+          "movement": 100,
+          "stamina": 93
+        },
+        {
+          "year": 2000,
+          "velocity": 97,
+          "control": 100,
+          "movement": 100,
+          "stamina": 90
+        },
+        {
+          "year": 2002,
+          "velocity": 94,
+          "control": 97,
+          "movement": 98,
+          "stamina": 86
+        },
+        {
+          "year": 2003,
+          "velocity": 93,
+          "control": 96,
+          "movement": 98,
+          "stamina": 84
+        }
+      ]
+    },
+    {
+      "id": "randy_johnson",
+      "name": "Randy Johnson",
+      "positions": [
+        "SP"
+      ],
+      "hand": "L",
+      "forms": [
+        {
+          "year": 1995,
+          "velocity": 97,
+          "control": 92,
+          "movement": 97,
+          "stamina": 98
+        },
+        {
+          "year": 1999,
+          "velocity": 100,
+          "control": 88,
+          "movement": 100,
+          "stamina": 95
+        },
+        {
+          "year": 2000,
+          "velocity": 100,
+          "control": 92,
+          "movement": 99,
+          "stamina": 96
+        },
+        {
+          "year": 2001,
+          "velocity": 99,
+          "control": 87,
+          "movement": 100,
+          "stamina": 99
+        },
+        {
+          "year": 2002,
+          "velocity": 98,
+          "control": 89,
+          "movement": 98,
+          "stamina": 100
+        }
+      ]
+    },
+    {
+      "id": "greg_maddux",
+      "name": "Greg Maddux",
+      "positions": [
+        "SP"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1992,
+          "velocity": 76,
+          "control": 100,
+          "movement": 97,
+          "stamina": 99
+        },
+        {
+          "year": 1994,
+          "velocity": 81,
+          "control": 99,
+          "movement": 100,
+          "stamina": 96
+        },
+        {
+          "year": 1995,
+          "velocity": 79,
+          "control": 100,
+          "movement": 99,
+          "stamina": 97
+        },
+        {
+          "year": 1996,
+          "velocity": 78,
+          "control": 98,
+          "movement": 100,
+          "stamina": 100
+        },
+        {
+          "year": 1998,
+          "velocity": 77,
+          "control": 100,
+          "movement": 98,
+          "stamina": 100
+        }
+      ]
+    },
+    {
+      "id": "sandy_koufax",
+      "name": "Sandy Koufax",
+      "positions": [
+        "SP"
+      ],
+      "hand": "L",
+      "forms": [
+        {
+          "year": 1962,
+          "velocity": 96,
+          "control": 95,
+          "movement": 97,
+          "stamina": 99
+        },
+        {
+          "year": 1963,
+          "velocity": 100,
+          "control": 91,
+          "movement": 100,
+          "stamina": 96
+        },
+        {
+          "year": 1964,
+          "velocity": 99,
+          "control": 95,
+          "movement": 99,
+          "stamina": 97
+        },
+        {
+          "year": 1965,
+          "velocity": 98,
+          "control": 90,
+          "movement": 100,
+          "stamina": 100
+        },
+        {
+          "year": 1966,
+          "velocity": 97,
+          "control": 92,
+          "movement": 98,
+          "stamina": 100
+        }
+      ]
+    },
+    {
+      "id": "satchel_paige",
+      "name": "Satchel Paige",
+      "positions": [
+        "SP",
+        "RP"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1933,
+          "velocity": 94,
+          "control": 97,
+          "movement": 96,
+          "stamina": 97
+        },
+        {
+          "year": 1934,
+          "velocity": 99,
+          "control": 93,
+          "movement": 99,
+          "stamina": 94
+        },
+        {
+          "year": 1942,
+          "velocity": 97,
+          "control": 97,
+          "movement": 98,
+          "stamina": 95
+        },
+        {
+          "year": 1943,
+          "velocity": 96,
+          "control": 92,
+          "movement": 100,
+          "stamina": 98
+        },
+        {
+          "year": 1948,
+          "velocity": 95,
+          "control": 94,
+          "movement": 97,
+          "stamina": 99
+        }
+      ]
+    },
+    {
+      "id": "nolan_ryan",
+      "name": "Nolan Ryan",
+      "positions": [
+        "SP"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1972,
+          "velocity": 98,
+          "control": 69,
+          "movement": 97,
+          "stamina": 100
+        },
+        {
+          "year": 1973,
+          "velocity": 100,
+          "control": 65,
+          "movement": 100,
+          "stamina": 98
+        },
+        {
+          "year": 1974,
+          "velocity": 100,
+          "control": 69,
+          "movement": 99,
+          "stamina": 99
+        },
+        {
+          "year": 1981,
+          "velocity": 100,
+          "control": 64,
+          "movement": 100,
+          "stamina": 100
+        },
+        {
+          "year": 1989,
+          "velocity": 99,
+          "control": 66,
+          "movement": 98,
+          "stamina": 100
+        }
+      ]
+    },
+    {
+      "id": "clayton_kershaw",
+      "name": "Clayton Kershaw",
+      "positions": [
+        "SP"
+      ],
+      "hand": "L",
+      "forms": [
+        {
+          "year": 2011,
+          "velocity": 89,
+          "control": 99,
+          "movement": 96,
+          "stamina": 96
+        },
+        {
+          "year": 2013,
+          "velocity": 94,
+          "control": 95,
+          "movement": 99,
+          "stamina": 93
+        },
+        {
+          "year": 2014,
+          "velocity": 92,
+          "control": 99,
+          "movement": 98,
+          "stamina": 94
+        },
+        {
+          "year": 2015,
+          "velocity": 91,
+          "control": 94,
+          "movement": 100,
+          "stamina": 97
+        },
+        {
+          "year": 2016,
+          "velocity": 90,
+          "control": 96,
+          "movement": 97,
+          "stamina": 98
+        }
+      ]
+    },
+    {
+      "id": "mariano_rivera",
+      "name": "Mariano Rivera",
+      "positions": [
+        "RP"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1996,
+          "velocity": 87,
+          "control": 100,
+          "movement": 98,
+          "stamina": 54
+        },
+        {
+          "year": 1997,
+          "velocity": 92,
+          "control": 97,
+          "movement": 100,
+          "stamina": 51
+        },
+        {
+          "year": 1999,
+          "velocity": 90,
+          "control": 100,
+          "movement": 100,
+          "stamina": 52
+        },
+        {
+          "year": 2005,
+          "velocity": 89,
+          "control": 96,
+          "movement": 100,
+          "stamina": 55
+        },
+        {
+          "year": 2008,
+          "velocity": 88,
+          "control": 98,
+          "movement": 99,
+          "stamina": 56
+        }
+      ]
+    },
+    {
+      "id": "dennis_eckersley",
+      "name": "Dennis Eckersley",
+      "positions": [
+        "RP"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1987,
+          "velocity": 87,
+          "control": 90,
+          "movement": 90,
+          "stamina": 65,
+          "positions": [
+            "SP",
+            "RP"
+          ]
+        },
+        {
+          "year": 1988,
+          "velocity": 88,
+          "control": 98,
+          "movement": 95,
+          "stamina": 57
+        },
+        {
+          "year": 1989,
+          "velocity": 87,
+          "control": 100,
+          "movement": 96,
+          "stamina": 54
+        },
+        {
+          "year": 1990,
+          "velocity": 87,
+          "control": 100,
+          "movement": 100,
+          "stamina": 53
+        },
+        {
+          "year": 1992,
+          "velocity": 84,
+          "control": 98,
+          "movement": 95,
+          "stamina": 55
+        }
+      ]
+    },
+    {
+      "id": "trevor_hoffman",
+      "name": "Trevor Hoffman",
+      "positions": [
+        "RP"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1996,
+          "velocity": 79,
+          "control": 99,
+          "movement": 96,
+          "stamina": 50
+        },
+        {
+          "year": 1997,
+          "velocity": 84,
+          "control": 95,
+          "movement": 99,
+          "stamina": 47
+        },
+        {
+          "year": 1998,
+          "velocity": 82,
+          "control": 99,
+          "movement": 98,
+          "stamina": 48
+        },
+        {
+          "year": 1999,
+          "velocity": 81,
+          "control": 94,
+          "movement": 100,
+          "stamina": 51
+        },
+        {
+          "year": 2006,
+          "velocity": 80,
+          "control": 96,
+          "movement": 97,
+          "stamina": 52
+        }
+      ]
+    },
+    {
+      "id": "billy_wagner",
+      "name": "Billy Wagner",
+      "positions": [
+        "RP"
+      ],
+      "hand": "L",
+      "forms": [
+        {
+          "year": 1998,
+          "velocity": 97,
+          "control": 92,
+          "movement": 94,
+          "stamina": 52
+        },
+        {
+          "year": 1999,
+          "velocity": 100,
+          "control": 88,
+          "movement": 97,
+          "stamina": 49
+        },
+        {
+          "year": 2003,
+          "velocity": 100,
+          "control": 92,
+          "movement": 96,
+          "stamina": 50
+        },
+        {
+          "year": 2006,
+          "velocity": 99,
+          "control": 87,
+          "movement": 99,
+          "stamina": 53
+        },
+        {
+          "year": 2010,
+          "velocity": 98,
+          "control": 89,
+          "movement": 95,
+          "stamina": 54
+        }
+      ]
+    },
+    {
+      "id": "goose_gossage",
+      "name": "Goose Gossage",
+      "positions": [
+        "RP"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1975,
+          "velocity": 96,
+          "control": 83,
+          "movement": 89,
+          "stamina": 80
+        },
+        {
+          "year": 1977,
+          "velocity": 100,
+          "control": 79,
+          "movement": 92,
+          "stamina": 77
+        },
+        {
+          "year": 1978,
+          "velocity": 99,
+          "control": 83,
+          "movement": 91,
+          "stamina": 78
+        },
+        {
+          "year": 1980,
+          "velocity": 98,
+          "control": 78,
+          "movement": 94,
+          "stamina": 81
+        },
+        {
+          "year": 1981,
+          "velocity": 97,
+          "control": 80,
+          "movement": 90,
+          "stamina": 82
+        }
+      ]
+    },
+    {
+      "id": "rollie_fingers",
+      "name": "Rollie Fingers",
+      "positions": [
+        "RP"
+      ],
+      "hand": "R",
+      "forms": [
+        {
+          "year": 1972,
+          "velocity": 87,
+          "control": 94,
+          "movement": 94,
+          "stamina": 74
+        },
+        {
+          "year": 1974,
+          "velocity": 92,
+          "control": 90,
+          "movement": 97,
+          "stamina": 71
+        },
+        {
+          "year": 1975,
+          "velocity": 90,
+          "control": 94,
+          "movement": 96,
+          "stamina": 72
+        },
+        {
+          "year": 1978,
+          "velocity": 89,
+          "control": 89,
+          "movement": 99,
+          "stamina": 75
+        },
+        {
+          "year": 1981,
+          "velocity": 88,
+          "control": 91,
+          "movement": 95,
+          "stamina": 76
+        }
+      ]
+    }
+  ]
+}

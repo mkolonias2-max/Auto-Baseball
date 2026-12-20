@@ -1,0 +1,12 @@
+{
+  "eye":"Reduces swings at balls; lengthens counts and can make an opponent reach their starter hook sooner.",
+  "contact":"Increases swing contact, foul extension and the chance a batted ball falls for a hit.",
+  "power":"Increases home-run chance when a batted ball is a hit.",
+  "speed":"Raises rushed errors, triple chance and chance of second-to-home on a single.",
+  "fielding":"Reduces fielding error chance.",
+  "arm":"Reduces the chance of second-to-home on a single.",
+  "velocity":"Reduces opponent contact.",
+  "control":"Improves strike-zone probability.",
+  "movement":"Reduces swing contact and chance a batted ball falls for a hit.",
+  "stamina":"Postpones per-pitch fatigue."
+}
