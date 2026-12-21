@@ -237,5 +237,10 @@
       "movement": 0.09,
       "eye": 0.08
     }
+  },
+  "mastery": {
+    "max_bonus": 6,
+    "per_game": 0.75,
+    "two_way_load": 9
   }
 }

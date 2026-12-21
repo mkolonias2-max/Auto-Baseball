@@ -185,7 +185,10 @@ func bind_avatar(avatar: Dictionary, operator_id: String, pitching: bool = false
 	var names: Array[String] = PITCH_SKILLS if pitching else BAT_SKILLS
 	var position: String = str(avatar.get("position", "SP" if pitching and "SP" in op.roles else op.roles[0]))
 	var capacity: int = position_rating(op, position)
+	if position=="DH" and capacity==0 and "SP" in op.roles:
+		capacity=int(op.aptitude)
 	var mastery: float = (float(capacity) - 66.0) * 0.26
+	mastery += familiarity(op,str(avatar.get("id","")),pitching)
 	var fatigue: float = float(op.fatigue) * float(rules.fatigue_stat_penalty)
 	for skill: String in names:
 		if result.has(skill):
@@ -651,3 +654,35 @@ func _earn(amount: int) -> void:
 	var service: int = mini(int(state.debt), amount)
 	state.debt -= service
 	state.cash += amount - service
+
+## Familiarity is shared across seasons, with separate pitching and batting records.
+func familiarity(op: Dictionary, avatar_id: String, pitching: bool) -> float:
+	var key: String = avatar_id+("/P" if pitching else "/B")
+	return minf(rules.mastery.max_bonus,float(op.get("reps",{}).get(key,0))*rules.mastery.per_game)
+
+## Count only actual appearances and retain each club legend's career totals.
+func archive(roster: Dictionary, side: int, box: Dictionary, opponent_name: String) -> void:
+	var hitters: Array=roster.away if side==0 else roster.home
+	var participants: Array=hitters+[roster.pitchers[side]]+roster.bullpens[side]
+	if not state.has("records"):
+		state.records={}
+		state.diary=[]
+	for i: int in range(participants.size()):
+		var avatar: Dictionary=participants[i]
+		var pitching: bool=i>=hitters.size()
+		var row: Dictionary=box.individual[side].get(avatar.id,{})
+		if row.is_empty() or int(row.pitches if pitching else row.PA)==0:
+			continue
+		var op: Dictionary=state.operators.get(avatar.get("operator_id",""),{})
+		if not op.is_empty():
+			if not op.has("reps"):
+				op.reps={}
+			var key: String=avatar.id+("/P" if pitching else "/B")
+			op.reps[key]=op.reps.get(key,0)+1
+			if not pitching and avatar.id==roster.pitchers[side].id:
+				op.fatigue=_quantize_fatigue(minf(rules.fatigue_max,op.fatigue+rules.mastery.two_way_load))
+		if not state.records.has(avatar.id):
+			state.records[avatar.id]={"name":avatar.name,"PA":0,"H":0,"HR":0,"RBI":0,"outs":0,"pitches":0}
+		for stat: String in (["outs","pitches"] if pitching else ["PA","H","HR","RBI"]):
+			state.records[avatar.id][stat]+=row[stat]
+	state.diary.push_front("S%d   ·   %s   %d – %d   /   %d inn.   ·   %s" % [state.season,"W" if box.score[side]>box.score[1-side] else "L",box.score[side],box.score[1-side],box.innings,opponent_name])

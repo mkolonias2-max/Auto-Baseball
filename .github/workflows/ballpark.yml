@@ -22,9 +22,16 @@ jobs:
           mkdir -p ~/.local/share/godot/export_templates/4.8.stable
           unzip -joq /tmp/templates.zip 'templates/android*.apk' -d ~/.local/share/godot/export_templates/4.8.stable
           godot --headless --editor --import
+      - name: Capture actual game screens
+        run: |
+          XDG_DATA_HOME=$(mktemp -d) LIBGL_ALWAYS_SOFTWARE=1 timeout 90 xvfb-run -a -s '-screen 0 1600x900x24' godot --audio-driver Dummy --script tests/screens.gd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Views
+          path: /tmp/ballpark-*.png
       - name: Test
         run: |
-          for f in tests/test_*.gd; do XDG_DATA_HOME=$(mktemp -d) godot --headless --script "$f"; done
+          for f in tests/test_*.gd; do XDG_DATA_HOME=$(mktemp -d) godot --headless --script "$f" 2>&1 | tee /tmp/test.log; if grep -Eq "SCRIPT ERROR|^ERROR:" /tmp/test.log; then exit 1; fi; done
       - name: Package and verify
         run: |
           settings=$(find ~/.config/godot -name 'editor_settings*.tres' | head -1)
@@ -45,3 +52,4 @@ jobs:
         with:
           name: Auto-Baseball
           path: Auto-Baseball-0.2.0.apk
+

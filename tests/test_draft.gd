@@ -16,7 +16,7 @@ func _check(catalog: Dictionary) -> bool:
 	var seen: Dictionary = {}
 	var forms_count: int = 0
 	for player: Dictionary in catalog.players:
-		if seen.has(player.id) or player.forms.size() != 5:
+		if seen.has(player.id) or player.forms.size() != {"charlie_ferguson":4,"shohei_ohtani":6}.get(player.id,5):
 			return false
 		seen[player.id] = true
 		forms_count += player.forms.size()

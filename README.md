@@ -1,6 +1,6 @@
 # Auto Baseball
 A native Godot 4 baseball management auto-battler, continuing commit `d552d9d8`.
-This is a playable 0.1.2 Best Fit preview, not a 1.0 release.
+This is a playable 0.2.0 Ballpark preview, not a 1.0 release.
 
 ## Play
 Open `project.godot` in Godot 4 (verified with 4.8) and press F6 on
@@ -24,7 +24,7 @@ The game saves locally after results and weekly
 decisions. Use an isolated XDG data directory for throwaway testing.
 
 ## Files
-- `data/avatars.json`: fixed historical pool, five dated forms per avatar. The
+- `data/avatars.json`: fixed historical pool, 250 dated forms in all. The
   ratings are authored game estimates, not measured historical statistics.
 - `data/players.json`: original legacy test fixture.
 - `data/rules.json`, `strategy_modifiers.json`, `stat_behaviors.json`: match tuning,
@@ -63,7 +63,7 @@ credentials locally. Import with `godot --headless --path . --editor --import`,
 then run `godot --headless --path . --export-release Android /path/to/Auto-Baseball.apk`.
 The app opens in landscape. The shipped preview
 is offline and does not request network access. The mobile preview installs
-as Auto Baseball Best Fit alongside the previous previews. Prior private saves remain with those apps. No signing material is stored
+as Auto Baseball Ballpark alongside the previous previews. Prior private saves remain with those apps. No signing material is stored
 in this repository. An exported, verified APK is not a device-tested APK.
 
 ### Long simulation
@@ -74,8 +74,8 @@ checks totals and exact save reload, and exercises the default allocation with
 a rookie-draft pass each year. It does not evaluate every possible strategy.
 
 ## Current boundaries
-- The Match Engine is pitch-based but still simplified: no steals, double plays,
-  sac flies, defensive substitutions, or measured real-ball trajectories. The
+- The Match Engine is pitch-based but still simplified: no steals,
+  defensive substitutions, or measured real-ball trajectories. The
   rendered diamond animates runners. Most fielder/park/platoon interactions
   still need their own simulation and tests.
 - Historical avatars remain fixed; their authored season-form ratings are not
@@ -83,7 +83,7 @@ a rookie-draft pass each year. It does not evaluate every possible strategy.
   population-level calibration.
 - Career uses a six-club domestic league with negotiated operator signings/trades,
   releases and delayed salary charges, a weekly salary cap, and a reverse-order
-  rookie draft that can be passed. Operators develop position capability, not
+  rookie draft that can be passed. Operators develop position capability and
   affinity for a particular historical avatar. Ordinary opponent-only fixtures use a
   lighter seeded model. Contract lengths and promises are represented, but a full
   expiring-contract and promised-appearances lifecycle is not implemented.
@@ -91,3 +91,6 @@ a rookie-draft pass each year. It does not evaluate every possible strategy.
   weekly payroll regressions. Rival trade pools are capped at 14. Full franchise
   economics and wide strategy calibration are not complete. Android touch
   behavior and on-device performance are unverified.
+
+## Ballpark 0.2
+Launch scenes/clubhouse.tscn. Sign the recommended squad, open Draft board and inspect the shared pool. Ohtani and Ferguson replace Bagwell and Votto. Ferguson has four forms and Ohtani six. Ratings and position eligibility are gameplay estimates. If a dual-eligible starter is selected, Hit with starter replaces the drafted DH for that game. The SP retains DH duty after relief and incurs extra fatigue. The DH draft slot is still reserved to preserve draft order. Club records tracks familiarity across forms and past games. In live coverage use Camera or Full field. Review key plays from the final box to see seeded draws. Tests/screens.gd requires a graphical display. The Android workflow signs previews with a temporary key. Keep prior installations for their private saves.

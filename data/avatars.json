@@ -402,114 +402,191 @@
       ]
     },
     {
-      "id": "jeff_bagwell",
-      "name": "Jeff Bagwell",
+      "id": "shohei_ohtani",
+      "throws": "R",
+      "name": "Shohei Ohtani",
+      "hand": "L",
       "positions": [
-        "1B",
+        "SP",
         "DH"
       ],
-      "hand": "R",
       "forms": [
         {
-          "year": 1994,
-          "contact": 86,
-          "power": 95,
-          "eye": 92,
-          "speed": 78,
-          "fielding": 83,
-          "arm": 71
-        },
-        {
-          "year": 1996,
-          "contact": 91,
-          "power": 91,
-          "eye": 95,
-          "speed": 75,
-          "fielding": 87,
-          "arm": 70
-        },
-        {
-          "year": 1997,
-          "contact": 89,
-          "power": 95,
-          "eye": 94,
-          "speed": 76,
-          "fielding": 84,
-          "arm": 69
-        },
-        {
-          "year": 1999,
-          "contact": 88,
+          "contact": 82,
           "power": 90,
-          "eye": 97,
-          "speed": 79,
-          "fielding": 85,
-          "arm": 69
+          "eye": 82,
+          "speed": 86,
+          "fielding": 67,
+          "arm": 94,
+          "velocity": 96,
+          "control": 76,
+          "movement": 88,
+          "stamina": 75,
+          "year": 2018,
+          "positions": [
+            "SP",
+            "DH"
+          ]
         },
         {
-          "year": 2000,
-          "contact": 87,
-          "power": 92,
+          "contact": 81,
+          "power": 98,
           "eye": 93,
-          "speed": 80,
-          "fielding": 82,
-          "arm": 72
+          "speed": 91,
+          "fielding": 67,
+          "arm": 94,
+          "velocity": 97,
+          "control": 77,
+          "movement": 92,
+          "stamina": 81,
+          "year": 2021,
+          "positions": [
+            "SP",
+            "DH"
+          ]
+        },
+        {
+          "contact": 85,
+          "power": 94,
+          "eye": 89,
+          "speed": 87,
+          "fielding": 68,
+          "arm": 95,
+          "velocity": 98,
+          "control": 88,
+          "movement": 98,
+          "stamina": 91,
+          "year": 2022,
+          "positions": [
+            "SP",
+            "DH"
+          ]
+        },
+        {
+          "contact": 90,
+          "power": 99,
+          "eye": 95,
+          "speed": 88,
+          "fielding": 66,
+          "arm": 95,
+          "velocity": 96,
+          "control": 84,
+          "movement": 96,
+          "stamina": 84,
+          "year": 2023,
+          "positions": [
+            "SP",
+            "DH"
+          ]
+        },
+        {
+          "contact": 92,
+          "power": 99,
+          "eye": 94,
+          "speed": 97,
+          "fielding": 67,
+          "arm": 92,
+          "year": 2024,
+          "positions": [
+            "DH"
+          ]
+        },
+        {
+          "contact": 59,
+          "power": 75,
+          "eye": 76,
+          "speed": 82,
+          "fielding": 63,
+          "arm": 90,
+          "year": 2020,
+          "positions": [
+            "DH"
+          ]
         }
       ]
     },
     {
-      "id": "joey_votto",
-      "name": "Joey Votto",
+      "id": "charlie_ferguson",
+      "name": "Charlie Ferguson",
+      "hand": "R",
       "positions": [
-        "1B",
+        "SP",
+        "RF",
         "DH"
       ],
-      "hand": "L",
       "forms": [
         {
-          "year": 2010,
-          "contact": 85,
-          "power": 88,
-          "eye": 97,
-          "speed": 54,
-          "fielding": 79,
-          "arm": 68
+          "contact": 74,
+          "power": 52,
+          "eye": 71,
+          "speed": 81,
+          "fielding": 76,
+          "arm": 82,
+          "velocity": 81,
+          "control": 76,
+          "movement": 78,
+          "stamina": 94,
+          "year": 1884,
+          "positions": [
+            "SP",
+            "RF",
+            "DH"
+          ]
         },
         {
-          "year": 2012,
-          "contact": 90,
-          "power": 84,
-          "eye": 100,
-          "speed": 51,
-          "fielding": 83,
-          "arm": 67
-        },
-        {
-          "year": 2015,
-          "contact": 88,
-          "power": 88,
-          "eye": 99,
-          "speed": 52,
-          "fielding": 80,
-          "arm": 66
-        },
-        {
-          "year": 2017,
           "contact": 87,
-          "power": 83,
-          "eye": 100,
-          "speed": 55,
-          "fielding": 81,
-          "arm": 66
+          "power": 57,
+          "eye": 79,
+          "speed": 83,
+          "fielding": 77,
+          "arm": 88,
+          "velocity": 85,
+          "control": 87,
+          "movement": 90,
+          "stamina": 96,
+          "year": 1885,
+          "positions": [
+            "SP",
+            "LF",
+            "DH"
+          ]
         },
         {
-          "year": 2021,
-          "contact": 86,
-          "power": 85,
-          "eye": 98,
-          "speed": 56,
-          "fielding": 78,
-          "arm": 69
+          "contact": 81,
+          "power": 54,
+          "eye": 76,
+          "speed": 81,
+          "fielding": 80,
+          "arm": 87,
+          "velocity": 88,
+          "control": 94,
+          "movement": 95,
+          "stamina": 99,
+          "year": 1886,
+          "positions": [
+            "SP",
+            "RF",
+            "DH"
+          ]
+        },
+        {
+          "contact": 92,
+          "power": 64,
+          "eye": 87,
+          "speed": 82,
+          "fielding": 83,
+          "arm": 90,
+          "velocity": 84,
+          "control": 89,
+          "movement": 87,
+          "stamina": 96,
+          "year": 1887,
+          "positions": [
+            "SP",
+            "2B",
+            "3B",
+            "DH"
+          ]
         }
       ]
     },

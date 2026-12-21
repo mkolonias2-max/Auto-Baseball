@@ -4,11 +4,11 @@ const Core = preload("res://simulation/match_engine.gd")
 const Diamond = preload("res://scenes/diamond.gd")
 const Draft = preload("res://simulation/draft.gd")
 const Career = preload("res://simulation/career.gd")
-const BG = Color("#0a1c17")
-const PANEL = Color("#153329")
-const MINT = Color("#a9cdb6")
-const PAPER = Color("#f5ead1")
-const GOLD = Color("#edb26c")
+const BG = Color("#081323")
+const PANEL = Color("#132b46")
+const MINT = Color("#72dcdb")
+const PAPER = Color("#f4f4ed")
+const GOLD = Color("#ffba54")
 var shell: VBoxContainer
 var top: Label
 var view: VBoxContainer
@@ -23,6 +23,8 @@ var strategy: Array = ["Balanced","Balanced","Normal"]
 var hook: int = 78
 var log_view: RichTextLabel
 var diamond: Control
+var dual := false
+var coverage: Label
 var speed: int = 1
 var next_play: float = 0.0
 var finished: Dictionary
@@ -80,13 +82,13 @@ func _club_theme() -> Theme:
 	var skin := Theme.new()
 	skin.default_font_size = 22
 	for type: String in ["Button","OptionButton"]:
-		skin.set_stylebox("normal",type,_surface(PANEL,Color("#305647")))
-		skin.set_stylebox("hover",type,_surface(Color("#21473a"),Color("#638b71")))
-		skin.set_stylebox("pressed",type,_surface(Color("#2e5a48"),GOLD))
+		skin.set_stylebox("normal",type,_surface(PANEL,Color("#285070")))
+		skin.set_stylebox("hover",type,_surface(Color("#214568"),Color("#4983a9")))
+		skin.set_stylebox("pressed",type,_surface(Color("#35618d"),GOLD))
 		skin.set_stylebox("disabled",type,_surface(Color("#132923"),Color("#234035")))
 		skin.set_color("font_color",type,PAPER)
 		skin.set_color("font_pressed_color",type,PAPER)
-	skin.set_stylebox("panel","PanelContainer",_surface(PANEL,Color("#305647"),18))
+	skin.set_stylebox("panel","PanelContainer",_surface(PANEL,Color("#285070"),18))
 	skin.set_constant("separation","VBoxContainer",10)
 	skin.set_constant("separation","HBoxContainer",12)
 	skin.set_constant("h_separation","GridContainer",10)
@@ -95,7 +97,7 @@ func _club_theme() -> Theme:
 
 func _highlight(button: Button) -> Button:
 	button.add_theme_stylebox_override("normal",_surface(GOLD,GOLD))
-	button.add_theme_stylebox_override("hover",_surface(Color("#ffd28c"),GOLD))
+	button.add_theme_stylebox_override("hover",_surface(Color("#ffdb8d"),GOLD))
 	button.add_theme_stylebox_override("pressed",_surface(Color("#d09851"),GOLD))
 	for key: String in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
 		button.add_theme_color_override(key,BG)
@@ -150,15 +152,23 @@ func _menu() -> void:
 	var content: VBoxContainer = _scroll(view)
 	var hero := PanelContainer.new()
 	content.add_child(hero)
+	var header := HBoxContainer.new()
+	hero.add_child(header)
+	var portrait := Diamond.new()
+	portrait.showcase=true
+	portrait.custom_minimum_size=Vector2(350,204)
+	header.add_child(portrait)
 	var summary := VBoxContainer.new()
-	hero.add_child(summary)
+	summary.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	header.add_child(summary)
+	_label(summary,"BALLPARK    /    02     •     "+str(career.state.meta).to_upper()+" LEAGUE",18).modulate=MINT
 	_label(summary,"HARBOUR ACES",34)
 	_label(summary,"Season %d   /   Series %d       %d W  ·  %d L       CASH  $%d" % [career.state.season,career.state.series,career.state.wins,career.state.losses,career.state.cash],22).modulate = MINT
 	_set_fixture()
 	_label(summary,"%s at %s · %s" % [club_names[0],club_names[1],"Game "+str(int(career.state.game)) if not career.awaiting_week() else "Series complete"],26)
 	var nav := HBoxContainer.new()
 	content.add_child(nav)
-	for item: Array in [["Standings",_standings],["Operator roster",_roster],["Operator market",_market]]:
+	for item: Array in [["Standings",_standings],["Operator roster",_roster],["Operator market",_market],["Club records",_records]]:
 		var nav_btn: Button = _button(nav,item[0],item[1])
 		nav_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if "user" in career.state.rookie_order:
@@ -186,6 +196,7 @@ func _open_draft() -> void:
 	if career.recruitment_open() and not career.opening_blockers().is_empty():
 		_market()
 		return
+	dual=false
 	session_seed = career.next_game_seed()
 	draft = Draft.new(catalog,session_seed,career.rules.get("meta_weights",{}).get(career.state.meta,{}))
 	_render_draft()
@@ -204,6 +215,7 @@ func _render_draft() -> void:
 	_label(view,"You %d / 11  ·  Opposition %d / 11" % [draft.teams[1].picks.size(),draft.teams[0].picks.size()],21).modulate = MINT
 	var nav := HBoxContainer.new()
 	view.add_child(nav)
+	_button(nav,"Draft board",_board)
 	_button(nav,"Auto this turn",func() -> void:
 		if draft.auto_pick():
 			_render_draft())
@@ -221,13 +233,20 @@ func _render_draft() -> void:
 	grid.columns = 2 if position != "" else 3
 	scroll.add_child(grid)
 	for f: Dictionary in draft.available():
-		var card := _button(grid,"%s · %s\n%s  ·  %s" % [f.name,str(int(f.year))," / ".join(f.positions),_card_stats(f)],func() -> void:
+		var card := _button(grid,"%s   %d   ·   %s\n%s    %s" % [f.name,f.year,f.hand,"/".join(f.positions),_card_stats(f)],func() -> void:
 			if draft.apply(f.id):
 				_render_draft()
 			else:
 				draft_notice.text = draft.last_error)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.custom_minimum_size.y = 76
+		card.custom_minimum_size.y = 88
+		card.add_theme_font_size_override("font_size",18)
+		var bar:=ColorRect.new()
+		bar.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		bar.color=GOLD if f.has("velocity") else MINT
+		bar.position=Vector2(3,14)
+		bar.size=Vector2(4,60)
+		card.add_child(bar)
 	if position != "":
 		var operator_panel: VBoxContainer = _scroll(body)
 		operator_panel.get_parent().size_flags_stretch_ratio = 0.62
@@ -243,8 +262,8 @@ func _render_draft() -> void:
 
 func _card_stats(player: Dictionary) -> String:
 	if "SP" in player.positions or "RP" in player.positions:
-		return "VEL %d / CTL %d" % [player.velocity,player.control]
-	return "CON %d / PWR %d" % [player.contact,player.power]
+		return "V%d  C%d  M%d  S%d" % [player.velocity,player.control,player.movement,player.stamina]
+	return "C%d  P%d  E%d  S%d" % [player.contact,player.power,player.eye,player.speed]
 
 func _choices(parent: Control, title: String, values: Array, current: int, change: Callable) -> HBoxContainer:
 	var row := HBoxContainer.new()
@@ -282,7 +301,7 @@ func _lineup() -> void:
 		var row := HBoxContainer.new()
 		order_box.add_child(row)
 		var title: Button = _button(row,"%d  %-4s  %s" % [i+1,h.get("position",""),h.name],func() -> void:
-			var id: String = career.field_operator(str(h.position))
+			var id: String = starter_id if dual and h.position=="DH" else career.field_operator(str(h.position))
 			if career.state.operators.has(id):
 				_show_operator(career.state.operators[id]))
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -296,6 +315,15 @@ func _lineup() -> void:
 	var plan: VBoxContainer = _scroll(body)
 	_label(plan,"PITCHING & TACTICS",25).modulate = MINT
 	_label(plan,"Avatars: %s starts · %s in relief" % [m.pitchers[1].name,m.bullpens[1][0].name])
+	if "DH" in m.pitchers[1].positions:
+		_button(plan,"Restore drafted DH" if dual else "Hit with starter • +%d load" % career.rules.mastery.two_way_load,func() -> void:
+			dual=not dual
+			for i: int in range(batting_spots.size()):
+				if batting_spots[i].position=="DH":
+					var replacement: Dictionary=m.pitchers[1].duplicate() if dual else m.home.filter(func(h: Dictionary) -> bool: return h.position=="DH")[0].duplicate()
+					replacement.position="DH"
+					batting_spots[i]=replacement
+			_lineup())
 	var starters: Array = career.starter_options()
 	var starter_names: Array = []
 	var default_pair: Array[String] = career.preferred_pitching_pair(starter_id)
@@ -326,10 +354,15 @@ func _lineup() -> void:
 		_button(relief_row,"Profile",func() -> void: _show_operator(career.state.operators[relief_id]))
 	else:
 		relief_id = ""
+	var forecast: Label=_label(plan,"",19)
+	forecast.modulate=MINT
+	_forecast(forecast,m.pitchers[0])
 	var keys: Array = ["batting","pitching","running"]
 	for i: int in range(keys.size()):
 		var choices: Array = tuning[keys[i]].keys()
-		_choices(plan,str(keys[i]).capitalize(),choices,choices.find(strategy[i]),func(index: int) -> void: strategy[i] = choices[index])
+		_choices(plan,str(keys[i]).capitalize(),choices,choices.find(strategy[i]),func(index: int) -> void:
+			strategy[i] = choices[index]
+			_forecast(forecast,m.pitchers[0]))
 	var hooks: Array = [60,70,78,90,105]
 	_choices(plan,"Starter hook",hooks,hooks.find(hook),func(index: int) -> void: hook = hooks[index])
 	_highlight(_button(view,"Play ball",_play))
@@ -352,6 +385,8 @@ func _play() -> void:
 	match_data.home = []
 	for original: Dictionary in batting_spots:
 		var operator_id: String = str(operator_lineup.get(original.position, ""))
+		if dual and original.position=="DH":
+			operator_id=starter_id
 		var merged: Dictionary = career.bind_avatar(original,operator_id)
 		match_data.home.append(original if merged.is_empty() else merged)
 	match_data.pitchers[1] = career.bind_avatar(match_data.pitchers[1],starter_id,true)
@@ -385,17 +420,23 @@ func _play() -> void:
 	_button(controls,"Live",func() -> void: speed = 1)
 	_button(controls,"Fast",func() -> void: speed = 12)
 	_button(controls,"Sim to final",func() -> void: speed = 300)
+	_button(controls,"Camera",func() -> void: diamond.wide=not diamond.wide)
+	_button(controls,"Full field",func() -> void: log_view.visible=not log_view.visible)
+	coverage=_label(view,"First pitch",20)
+	coverage.modulate=MINT
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	view.add_child(split)
 	diamond = Diamond.new()
 	diamond.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	diamond.size_flags_stretch_ratio=2.25
 	split.add_child(diamond)
 	log_view = RichTextLabel.new()
 	log_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	log_view.scroll_following = true
 	split.add_child(log_view)
 	play_detail = _label(view,"Waiting for the first pitch.",16)
+	engine.pitch_thrown.connect(_pitch)
 	engine.at_bat_resolved.connect(_on_play)
 	engine.game_finished.connect(_on_final)
 
@@ -405,7 +446,7 @@ func _process(delta: float) -> void:
 	next_play -= delta
 	if next_play > 0.0:
 		return
-	next_play = 0.38 if speed == 1 else 0.0
+	next_play = 0.65 if speed == 1 else 0.0
 	var deadline: int = Time.get_ticks_usec() + 2500
 	for i: int in range(speed):
 		engine.step()
@@ -414,8 +455,10 @@ func _process(delta: float) -> void:
 
 func _on_play(event: Dictionary) -> void:
 	top.text = "%s %d   %s %d   /   %s %d · %d out" % [club_names[0],event.score[0],club_names[1],event.score[1],"TOP" if event.side == 0 else "BOT",event.inning,event.outs]
+	if speed==1:
+		next_play=1.64
 	diamond.show_play(event)
-	log_view.add_text("%s vs %s: %s%s\n" % [event.batter,event.pitcher,event.outcome.replace("_"," ").capitalize(),"  ·  %d scored" % event.runs if event.runs else ""])
+	log_view.add_text("%s vs %s\n%s%s\n\n" % [event.batter,event.pitcher,event.outcome.replace("_"," ").capitalize(),"  ·  %d scored" % event.runs if event.runs else ""])
 	var causes: Array[String] = []
 	var last: Dictionary = event.trace.back()
 	for factor: Dictionary in last.get("fielding",last.get("trace",[])):
@@ -438,6 +481,7 @@ func _on_final(result: Dictionary) -> void:
 		strikeouts += int(player.K)
 	var totals: Dictionary = {"plate_appearances":plate_apps,"home_runs":home_runs,"strikeouts":strikeouts}
 	if career.record_game(starter_id,result.score[managed_side] > result.score[1-managed_side],relief,totals):
+		career.archive(engine.roster,managed_side,result,club_names[1-managed_side])
 		_save()
 	top.text = "FINAL   /   %s %d    %s %d     ·     %d innings" % [club_names[0],result.score[0],club_names[1],result.score[1],result.innings]
 	_button(view,"Open box score",_box)
@@ -445,6 +489,10 @@ func _on_final(result: Dictionary) -> void:
 func _box() -> void:
 	_reset("FINAL   /   %s %d    %s %d     ·     %d innings" % [club_names[0],finished.score[0],club_names[1],finished.score[1],finished.innings])
 	var scroll: VBoxContainer = _scroll(view)
+	_label(scroll,"SCORING PLAYS   /   PITCH LOG",26).modulate=GOLD
+	for e: Dictionary in engine.events:
+		if e.runs>0 or e.outcome=="DOUBLE_PLAY":
+			_button(scroll,"%s %d   ·   %s    %s    %d – %d    /    Review" % ["T" if e.side==0 else "B",e.inning,e.batter,e.outcome.replace("_"," "),e.score[0],e.score[1]],func() -> void: _review(e))
 	for side: int in range(2):
 		_label(scroll,("%s  ·  R %d  H %d  E %d  ·  " % [club_names[side],finished.score[side],finished.hits[side],finished.errors[side]]) + str(finished.line_score[side]),22)
 		for p: Dictionary in finished.individual[side].values():
@@ -582,6 +630,7 @@ func _market() -> void:
 	_label(view,offer_message if offer_message != "" else "Sign, trade or release fictional operators. Historical avatars are always drafted at the park.",17)
 	var nav := HBoxContainer.new()
 	view.add_child(nav)
+	_button(nav,"Draft board",_board)
 	_button(nav,"Back to clubhouse",_menu)
 	_button(nav,"Trade proposal",_trade)
 	_button(nav,"Release operator",_releases)
@@ -708,3 +757,70 @@ func _rookies() -> void:
 		if career.resolve_rookie():
 			_save()
 			_menu())
+
+func _pitch(e: Dictionary) -> void:
+	diamond.deliver(e)
+	coverage.text="%s   •   %d pitches     /     %s      %d – %d     %s" % [e.pitcher,e.count,e.batter,e.balls,e.strikes,str(e.result).replace("_"," ").to_upper()]
+
+func _review(e: Dictionary) -> void:
+	_reset("%s   /   %s   ·   %s" % [e.batter,e.pitcher,e.outcome.replace("_"," ")])
+	var body:=HBoxContainer.new()
+	body.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	view.add_child(body)
+	var replay:=Diamond.new()
+	replay.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	body.add_child(replay)
+	replay.deliver(e)
+	replay.show_play(e)
+	var panel:=_scroll(body)
+	_label(panel,"CHANCE   /   SEEDED DRAW",22).modulate=GOLD
+	for i: int in range(e.trace.size()):
+		var item: Dictionary=e.trace[i]
+		_label(panel,"Pitch %d    %s" % [i+1,str(item.result).to_upper()] if item.has("result") else "Defense    "+e.fielder).modulate=MINT
+		for factor: Dictionary in item.get("trace",item.get("fielding",[])):
+			_label(panel,"%s     %.1f%%   /   %.1f%%    %s" % [factor.factor,100*factor.probability,100*factor.draw,"YES" if factor.draw<factor.probability else "NO"])
+	_button(view,"Replay",func() -> void: _review(e))
+	_button(view,"Back to box score",_box)
+
+func _board() -> void:
+	_reset("DRAFT BOARD    /    Shared season forms")
+	var scroll:=_scroll(view)
+	for side: int in [1,0]:
+		_label(scroll,"HARBOUR ACES" if side==1 else club_names[1-managed_side],26).modulate=GOLD
+		for id: String in draft.teams[side].bans+draft.teams[side].picks:
+			var f: Dictionary=draft.index[id]
+			_label(scroll,"%s     %s  %d   ·   %s" % [draft.assigned_positions.get(id,"BAN"),f.name,f.year,_card_stats(f)])
+	_label(scroll,"AVAILABLE    /    Contact • Power • Eye • Speed     |     Velocity • Control • Movement • Stamina",21).modulate=MINT
+	for f: Dictionary in draft.forms:
+		if not draft.unavailable.has(f.id):
+			_label(scroll,"%d  %s   ·   %s   %s    %s" % [f.year,f.name,"/".join(f.positions),_card_stats(f),"Bat %d / %d" % [f.contact,f.power] if f.has("velocity") and f.has("contact") else ""])
+	_button(view,"Back to picks",_render_draft)
+
+func _records() -> void:
+	_reset("CLUB RECORDS   /   All seasons")
+	var scroll:=_scroll(view)
+	_label(scroll,"LEGENDS   •   Batting & pitching",24).modulate=GOLD
+	if not career.state.has("records"):
+		_label(scroll,"Your first game will open the record book.")
+	for row: Dictionary in career.state.get("records",{}).values():
+		_label(scroll,"%s    %d PA   %d H   %d HR   %d RBI    /    %d outs    %d pitches" % [row.name,row.PA,row.H,row.HR,row.RBI,row.outs,row.pitches])
+	_label(scroll,"OPERATOR MASTERY   •   Bonus across season forms",24).modulate=GOLD
+	for op: Dictionary in career.state.operators.values():
+		for key: String in op.get("reps",{}):
+			_label(scroll,"%s   /   %s    +%.2f" % [op.name,key.replace("_"," ").capitalize(),career.familiarity(op,key.get_slice("/",0),key.ends_with("/P"))])
+	_label(scroll,"RESULTS",24).modulate=GOLD
+	for entry: String in career.state.get("diary",[]):
+		_label(scroll,entry)
+	_button(view,"Back to clubhouse",_menu)
+
+func _forecast(label: Label,p: Dictionary) -> void:
+	var rate: float=0
+	var edge: int=0
+	for h: Dictionary in batting_spots:
+		var sign_value: int=1 if h.hand!=p.get("throws",p.hand) else -1
+		edge+=int(sign_value>0)
+		rate+=rules.contact_base+(h.contact-rules.midpoint)*rules.contact_weight-(p.movement-rules.midpoint)*rules.movement_weight-(p.velocity-rules.midpoint)*rules.velocity_weight+sign_value*rules.platoon
+	var delta: float=tuning.batting[strategy[0]].get("hit_base",0.0)
+	for name: String in _synergies():
+		delta+=tuning.synergy[name].modifiers.get("hit_base",0.0)
+	label.text="%s-handed   •   %d favorable bats   •   %.1f%% raw contact per swing   •   %.1f pp hit adjustment" % [p.get("throws",p.hand),edge,100*rate/batting_spots.size(),100*delta]

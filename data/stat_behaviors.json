@@ -1,12 +1,12 @@
 {
-  "eye":"Reduces swings at balls; lengthens counts and can make an opponent reach their starter hook sooner.",
-  "contact":"Increases swing contact, foul extension and the chance a batted ball falls for a hit.",
-  "power":"Increases home-run chance when a batted ball is a hit.",
-  "speed":"Raises rushed errors, triple chance and chance of second-to-home on a single.",
-  "fielding":"Reduces fielding error chance.",
-  "arm":"Reduces the chance of second-to-home on a single.",
-  "velocity":"Reduces opponent contact.",
-  "control":"Improves strike-zone probability.",
-  "movement":"Reduces swing contact and chance a batted ball falls for a hit.",
-  "stamina":"Postpones per-pitch fatigue."
+  "eye": "Reduces swings at balls; lengthens counts and can make an opponent reach their starter hook sooner.",
+  "contact": "Increases swing contact, foul extension and the chance a batted ball falls for a hit.",
+  "power": "Raises fly-ball frequency and home-run conversion on airborne hits.",
+  "speed": "Rushed errors and triples use hitter speed. Tagging up and scoring on singles use the actual runner.",
+  "fielding": "Reduces errors and hits, helps turn double plays.",
+  "arm": "Suppresses extra bases and sacrifice flies and speeds double plays.",
+  "velocity": "Reduces opponent contact.",
+  "control": "Improves strike-zone probability.",
+  "movement": "Reduces swing contact and chance a batted ball falls for a hit. Raises ground-ball rate.",
+  "stamina": "Postpones per-pitch fatigue."
 }
