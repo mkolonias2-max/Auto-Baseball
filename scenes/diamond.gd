@@ -66,7 +66,7 @@ func _figure(at: Vector3, side: int, role: String) -> Node3D:
 	pawn.add_child(head)
 	head.position.y = 1.0
 	_piece(head,Vector3.ZERO,Vector3(0.9,0.84,0.84),skin,1).name = "Face"
-	_piece(head,Vector3(0,0.03,-0.12),Vector3(0.93,0.82,0.72),Color("42262a"),1)
+	_piece(head,Vector3(0,0.03,-0.12),Vector3(0.93,0.82,0.72),Color("42262a"),1).name="Hair"
 	for d: int in [-1,1]:
 		_piece(head,Vector3(d*0.165,-0.01,0.39),Vector3(0.085,0.135,0.058),INK,1)
 		_piece(head,Vector3(d*0.165,0.018,0.416),Vector3.ONE*0.031,WHITE,1)
@@ -105,6 +105,7 @@ func _ready() -> void:
 	cam.environment = env
 	world.add_child(cam)
 	cam.current = true
+	_crowd()
 	for i: int in range(22):
 		_piece(world,Vector3(0,-0.12,11-i*1.35),Vector3(52,0.16,1.36),Color("339266") if i%2 else Color("2a855e"))
 	for s: float in [7.95,6.1]:
@@ -155,7 +156,7 @@ func deliver(event: Dictionary) -> void:
 	for pawn: Node3D in [pitcher,hitter]:
 		var id: String = event.pitcher_id if pawn==pitcher else event.batter_id
 		pawn.scale.y=1.18 if id=="randy_johnson" else 1.0
-		pawn.get_node("Head").scale.y=1.12 if id=="tim_lincecum" else 1.0
+		pawn.get_node("Head/Hair").scale.y=0.69 if id in ["tim_lincecum","randy_johnson"] else 0.41
 
 ## Use resolved snapshots to animate each occupied base in order.
 func show_play(event: Dictionary) -> void:
@@ -168,8 +169,8 @@ func _process(delta: float) -> void:
 	clock+=delta
 	elapsed+=delta
 	if showcase:
-		cam.position=Vector3(1.2+sin(clock*0.4)*0.45,1.3,3.55)
-		cam.look_at(Vector3(-0.65,0.8,0))
+		cam.position=Vector3(0.52+sin(clock*0.4)*0.15,1.12,1.83)
+		cam.look_at(Vector3(-0.28,0.79,0))
 		pitcher.get_node("Head").rotation.z=sin(clock*3)*0.12
 		return
 	var t: float = clampf((elapsed-0.44)/1.07,0,1)
@@ -177,10 +178,14 @@ func _process(delta: float) -> void:
 	var result: String = play.get("outcome","")
 	var fair: bool = result!="" and result not in ["WALK","HIT_BY_PITCH","STRIKEOUT"]
 	var zoom: float = 1.0 if wide else smoothstep(0.0,0.34,t) if fair or result=="WALK" or result=="HIT_BY_PITCH" else 0.0
-	cam.position=Vector3(-1.65,2.1,8.35).lerp(Vector3(0,13,12),zoom)
-	cam.look_at(Vector3(-0.12,0.87,2.8).lerp(Vector3(0,0,-1.55),zoom))
+	cam.position=Vector3(-1.48,1.78,7.63).lerp(Vector3(0,11.3,10.4),zoom)
+	cam.look_at(Vector3(-0.35,0.92,2.8).lerp(Vector3(0,0,-1.2),zoom))
 	gloves.C.visible=zoom>0.6
 	pitcher.rotation.x=sin(pitch_t*PI)*0.42
+	var wind: float=sin(PI*smoothstep(0.0,0.39,elapsed))
+	pitcher.get_node("Sleeve-1").position.y=0.52+wind*0.32
+	pitcher.rotation.y=-wind*0.74
+	pitcher.position.z=wind*0.32
 	pitcher.get_node("Head").rotation.z=sin(clock*5)*0.08
 	hitter.get_node("Head").rotation.z=sin(clock*6)*0.11
 	var swing: float = smoothstep(0.33,0.51,elapsed) if fair or play.get("swing",false) else 0.0
@@ -219,3 +224,32 @@ func _process(delta: float) -> void:
 			pawn.get_node("Head").rotation.z=0.17*sin(clock*16)
 			if start!=end and t<1:
 				pawn.position.y=absf(sin(clock*15))*0.11
+
+func _crowd() -> void:
+	var stands:=MultiMeshInstance3D.new()
+	var fans:=MultiMesh.new()
+	fans.transform_format=MultiMesh.TRANSFORM_3D
+	fans.use_colors=true
+	var mesh:=BoxMesh.new()
+	var cloth:=StandardMaterial3D.new()
+	cloth.vertex_color_use_as_albedo=true
+	mesh.material=cloth
+	fans.mesh=mesh
+	fans.instance_count=25*4*9
+	var palette: Array[Color]=[WHITE,TEAMS[0],INK,TEAMS[1],Color("ffaa34"),Color("94bece")]
+	var n:=0
+	for section: int in range(-12,13):
+		for tier: int in range(4):
+			for seat: int in range(9):
+				var angle: float=section*0.115+(seat-4)*0.012
+				var loc:=Vector3(0,1.81+tier*0.43,-17.8-tier*0.6).rotated(Vector3.UP,angle)
+				loc.z+=5
+				var dims:=Vector3(0.16,0.26+sin(n*3.8)*0.075,0.15)
+				fans.set_instance_transform(n,Transform3D(Basis.from_scale(dims),loc))
+				fans.set_instance_color(n,palette[posmod(n*17+section*tier+n*n,6)])
+				n+=1
+	stands.multimesh=fans
+	world.add_child(stands)
+	for i: int in range(-15,16):
+		var height: float=5.0+absf(sin(i*3.7))*6
+		_piece(world,Vector3(i*2.7,height/2,-24-absf(i%4)),Vector3(2.62,height,2.4),Color("4b6688") if i%2 else Color("506288"))

@@ -23,6 +23,7 @@ var strategy: Array = ["Balanced","Balanced","Normal"]
 var hook: int = 78
 var log_view: RichTextLabel
 var diamond: Control
+var projection_id := 0
 var dual := false
 var coverage: Label
 var speed: int = 1
@@ -108,6 +109,7 @@ func _read(name: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://data/"+name+".json"))
 
 func _reset(title: String) -> void:
+	projection_id+=1
 	top.text = title
 	for child: Node in view.get_children():
 		view.remove_child(child)
@@ -129,6 +131,12 @@ func _button(parent: Control, value: String, action: Callable) -> Button:
 	button.custom_minimum_size = Vector2(112,54)
 	button.add_theme_font_size_override("font_size",22)
 	button.clip_text = true
+	if parent is HBoxContainer:
+		if value=="Move up" or value.begins_with("Offer "):
+			button.custom_minimum_size.x=152
+		elif value!="Profile":
+			button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			button.add_theme_font_size_override("font_size",20)
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
@@ -166,9 +174,15 @@ func _menu() -> void:
 	_label(summary,"Season %d   /   Series %d       %d W  ·  %d L       CASH  $%d" % [career.state.season,career.state.series,career.state.wins,career.state.losses,career.state.cash],22).modulate = MINT
 	_set_fixture()
 	_label(summary,"%s at %s · %s" % [club_names[0],club_names[1],"Game "+str(int(career.state.game)) if not career.awaiting_week() else "Series complete"],26)
+	var rank: int=1
+	for entry: Dictionary in career.standings():
+		if entry.id=="user":
+			break
+		rank+=1
+	_label(summary,"#%d of %d     •     Payroll $%d / $%d     •     %d operators" % [rank,career.rules.league.size(),career.weekly_payroll(),career.rules.market.salary_cap,career.state.operators.size()],19).modulate=GOLD
 	var nav := HBoxContainer.new()
 	content.add_child(nav)
-	for item: Array in [["Standings",_standings],["Operator roster",_roster],["Operator market",_market],["Club records",_records]]:
+	for item: Array in [["Standings",_standings],["Operator roster",_roster],["Operator market",_market],["Club records",_records],["Fixtures",_schedule]]:
 		var nav_btn: Button = _button(nav,item[0],item[1])
 		nav_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if "user" in career.state.rookie_order:
@@ -181,6 +195,22 @@ func _menu() -> void:
 	else:
 		_label(content,"Scout the opponent, draft a legend for each position, then send your lineup out to play.",22)
 		_highlight(_button(view,"Open the draft room",_open_draft))
+
+	if not career.state.get("diary",[]).is_empty():
+		_label(content,"RECENT GAMES",19).modulate=MINT
+		for entry: String in career.state.diary.slice(0,3):
+			_label(content,entry,19)
+	else:
+		var guide:=HBoxContainer.new()
+		content.add_child(guide)
+		for item: Array in [["01   RECRUIT","Your operators keep their skills and fatigue between games."],["02   DRAFT","Ban two legends. Pick a fresh season form for each position."],["03   COMPETE","Plan three starts. Watch the game or jump to the final score."]]:
+			var pane:=PanelContainer.new()
+			pane.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			guide.add_child(pane)
+			var col:=VBoxContainer.new()
+			pane.add_child(col)
+			_label(col,item[0],21).modulate=GOLD
+			_label(col,item[1],19)
 
 func _set_fixture() -> void:
 	var away_id: String = ""
@@ -212,7 +242,9 @@ func _render_draft() -> void:
 	var position: String = draft.active_position()
 	var stage_title: String = "Pool-wide bans" if position == "" else "%02d / 11   %s · %s" % [Draft.PICK_ORDER.find(position)+1, position, POSITION_NAMES[position]]
 	_label(view,stage_title,30)
-	_label(view,"You %d / 11  ·  Opposition %d / 11" % [draft.teams[1].picks.size(),draft.teams[0].picks.size()],21).modulate = MINT
+	var picks: Array=draft.teams[0].picks
+	var recent: String="No picks yet" if picks.is_empty() else str(draft.index[picks.back()].name)
+	_label(view,"You %d / 11    ·    Opposition %d / 11     /     Last opposing pick     %s" % [draft.teams[1].picks.size(),picks.size(),recent],21).modulate = MINT
 	var nav := HBoxContainer.new()
 	view.add_child(nav)
 	_button(nav,"Draft board",_board)
@@ -224,7 +256,7 @@ func _render_draft() -> void:
 			_render_draft()
 		else:
 			draft_notice.text = "The draft could not finish. Choose a player for the current position."))
-	draft_notice = _label(view,"Auto finish considers every open position and keeps your manual choices." if position == "" else "Manual picks stay locked. Auto finish chooses the best fit across the remaining positions.",21)
+	draft_notice = _label(view,"Auto finish considers every open position and keeps your manual choices." if position == "" else "V / C / M / S = velocity, control, movement, stamina.    C / P / E / S = contact, power, eye, speed.",21)
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	view.add_child(body)
@@ -300,12 +332,16 @@ func _lineup() -> void:
 		var h: Dictionary = batting_spots[i]
 		var row := HBoxContainer.new()
 		order_box.add_child(row)
-		var title: Button = _button(row,"%d  %-4s  %s" % [i+1,h.get("position",""),h.name],func() -> void:
+		var controller: String=starter_id if dual and h.position=="DH" else career.field_operator(h.position)
+		var person: Dictionary=career.state.operators.get(controller,{})
+		var bonus: float=career.familiarity(person,h.id,false)
+		var title: Button = _button(row,"%d   %s   %s   %d\n%s   •   mastery +%.2f" % [i+1,h.position,h.name,h.year,person.get("name",""),bonus],func() -> void:
 			var id: String = starter_id if dual and h.position=="DH" else career.field_operator(str(h.position))
 			if career.state.operators.has(id):
 				_show_operator(career.state.operators[id]))
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		title.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		title.add_theme_font_size_override("font_size",18)
 		if i > 0:
 			_button(row,"Move up",func() -> void:
 				var previous: Dictionary = batting_spots[i-1]
@@ -354,6 +390,8 @@ func _lineup() -> void:
 		_button(relief_row,"Profile",func() -> void: _show_operator(career.state.operators[relief_id]))
 	else:
 		relief_id = ""
+	var starter: Dictionary=career.state.operators[starter_id]
+	_label(plan,"%s   /   +%.2f mound mastery   ·   %.0f fatigue" % [starter.name,career.familiarity(starter,m.pitchers[1].id,true),starter.fatigue],19).modulate=GOLD
 	var forecast: Label=_label(plan,"",19)
 	forecast.modulate=MINT
 	_forecast(forecast,m.pitchers[0])
@@ -365,7 +403,10 @@ func _lineup() -> void:
 			_forecast(forecast,m.pitchers[0]))
 	var hooks: Array = [60,70,78,90,105]
 	_choices(plan,"Starter hook",hooks,hooks.find(hook),func(index: int) -> void: hook = hooks[index])
-	_highlight(_button(view,"Play ball",_play))
+	var submit:=HBoxContainer.new()
+	view.add_child(submit)
+	_button(submit,"Project matchup",_project)
+	_highlight(_button(submit,"Play ball",_play))
 
 func _synergies() -> Array[String]:
 	var active: Array[String] = []
@@ -379,7 +420,7 @@ func _synergies() -> Array[String]:
 			active.append(name)
 	return active
 
-func _play() -> void:
+func _match_input() -> Dictionary:
 	var match_data: Dictionary = draft.matchup()
 	var operator_lineup: Dictionary = career.field_assignments()
 	match_data.home = []
@@ -409,6 +450,10 @@ func _play() -> void:
 		match_data.home = old_away
 		for key: String in ["pitchers","bullpens","strategy"]:
 			match_data[key].reverse()
+	return match_data
+
+func _play() -> void:
+	var match_data: Dictionary = _match_input()
 	engine = Core.new(match_data,rules,session_seed)
 	finished = {}
 	speed = 1
@@ -436,6 +481,7 @@ func _play() -> void:
 	log_view.scroll_following = true
 	split.add_child(log_view)
 	play_detail = _label(view,"Waiting for the first pitch.",16)
+	top.text="%s  0    /    %s  0     ·     TOP 1" % club_names
 	engine.pitch_thrown.connect(_pitch)
 	engine.at_bat_resolved.connect(_on_play)
 	engine.game_finished.connect(_on_final)
@@ -517,7 +563,7 @@ func _week() -> void:
 	var total: int = int(career.rules.weekly_attention)
 	var choices: Array[int] = [total/3,total/3,total-2*(total/3)]
 	_label(view,"League distribution $%d/week · Marketing $%d/point" % [career.rules.weekly_league_distribution, career.rules.marketing_revenue_each],17)
-	var readout: Label = _label(view,"Allocate all %d attention points." % total)
+	var readout: Label = _label(view,"Training %d · Marketing %d · Rest %d  /  %d points" % [choices[0],choices[1],choices[2],total])
 	var sliders: Array[HSlider] = []
 	var action := Button.new()
 	for i: int in range(3):
@@ -549,6 +595,7 @@ func _week() -> void:
 		button.disabled = facility.weeks_left > 0 or int(facility.level) >= int(career.rules.facility_max_level) or cost > int(career.state.cash)
 		if facility.weeks_left > 0:
 			button.text = "%s · %d weeks left" % [key.capitalize(),facility.weeks_left]
+	_label(view,"Training accelerates growth. Analytics expands scouting. Medical restores condition. Academy improves rookie quality.",19).modulate=MINT
 	action.text = "Finish the week"
 	action.custom_minimum_size.y = 46
 	view.add_child(action)
@@ -630,7 +677,6 @@ func _market() -> void:
 	_label(view,offer_message if offer_message != "" else "Sign, trade or release fictional operators. Historical avatars are always drafted at the park.",17)
 	var nav := HBoxContainer.new()
 	view.add_child(nav)
-	_button(nav,"Draft board",_board)
 	_button(nav,"Back to clubhouse",_menu)
 	_button(nav,"Trade proposal",_trade)
 	_button(nav,"Release operator",_releases)
@@ -760,7 +806,9 @@ func _rookies() -> void:
 
 func _pitch(e: Dictionary) -> void:
 	diamond.deliver(e)
-	coverage.text="%s   •   %d pitches     /     %s      %d – %d     %s" % [e.pitcher,e.count,e.batter,e.balls,e.strikes,str(e.result).replace("_"," ").to_upper()]
+	coverage.text="%s   •   P%d     /     %s     •     %d B   %d S     /     %s" % [e.pitcher,e.count,e.batter,e.balls,e.strikes,str(e.result).replace("_"," ").to_upper()]
+	if e.result!="in_play":
+		play_detail.text="Pitch %d    /    %s    •    %s" % [e.count,"Swing" if e.swing else "Taken","Foul ball" if e.result=="foul" else str(e.result).capitalize()]
 
 func _review(e: Dictionary) -> void:
 	_reset("%s   /   %s   ·   %s" % [e.batter,e.pitcher,e.outcome.replace("_"," ")])
@@ -824,3 +872,53 @@ func _forecast(label: Label,p: Dictionary) -> void:
 	for name: String in _synergies():
 		delta+=tuning.synergy[name].modifiers.get("hit_base",0.0)
 	label.text="%s-handed   •   %d favorable bats   •   %.1f%% raw contact per swing   •   %.1f pp hit adjustment" % [p.get("throws",p.hand),edge,100*rate/batting_spots.size(),100*delta]
+
+func _schedule() -> void:
+	_reset("SEASON %d    /    FIXTURES" % career.state.season)
+	var scroll:=_scroll(view)
+	var names: Dictionary={}
+	for club: Dictionary in career.rules.league:
+		names[club.id]=club.name
+	for i: int in range(career.state.schedule.size()):
+		_label(scroll,"SERIES %02d    •    %d GAMES" % [i+1,career.rules.games_per_series],23).modulate=GOLD if i+1==career.state.series else MINT
+		for pair: Array in career.state.schedule[i]:
+			var line:=_label(scroll,"%s    at    %s" % [names[pair[0]],names[pair[1]]])
+			if "user" in pair:
+				line.modulate=GOLD
+	_button(view,"Back to clubhouse",_menu)
+
+func _project() -> void:
+	var data: Dictionary=_match_input()
+	var baseline: Dictionary=data.duplicate(true)
+	baseline.strategy[managed_side]={"hook":hook}
+	_reset("SCOUTING   /   PROJECTED MATCHUP")
+	var request: int=projection_id
+	var analytics: Dictionary=career.rules.facilities.analytics
+	var samples: int=int(analytics.base_samples)+int(analytics.scouting_sample_bonus)*int(career.state.facilities.analytics.level)
+	var scroll:=_scroll(view)
+	_label(scroll,"%s   /   %s   /   %s    •    Hook %d" % [strategy[0],strategy[1],strategy[2],hook],25).modulate=GOLD
+	_label(scroll,"Same lineup and hook in both groups. The baseline uses neutral tactics without synergy bonuses. Your actual game uses a separate seed.")
+	var status:=_label(scroll,"Sampling games…",24)
+	status.modulate=MINT
+	var tally:=_label(scroll,"",24)
+	_button(view,"Back to lineup",_lineup)
+	var totals: Array=[0,0]
+	var allowed: Array=[0,0]
+	var wins: Array=[0,0]
+	var deadline: int=Time.get_ticks_usec()+2500
+	for i: int in range(samples):
+		for group: int in [0,1]:
+			var sample:=Core.new(baseline if group==0 else data,rules,session_seed ^ (0x4BCD+i))
+			while not sample.done:
+				sample.step()
+				if Time.get_ticks_usec()>=deadline:
+					await get_tree().process_frame
+					if request!=projection_id:
+						return
+					deadline=Time.get_ticks_usec()+2500
+			totals[group]+=sample.score[managed_side]
+			allowed[group]+=sample.score[1-managed_side]
+			wins[group]+=int(sample.score[managed_side]>sample.score[1-managed_side])
+		status.text="%d / %d paired games    •    Analytics L%d" % [i+1,samples,career.state.facilities.analytics.level]
+		tally.text="Baseline    %.2f runs for     %.2f against     %d wins\nYour plan    %.2f runs for     %.2f against     %d wins" % [float(totals[0])/(i+1),float(allowed[0])/(i+1),wins[0],float(totals[1])/(i+1),float(allowed[1])/(i+1),wins[1]]
+	_label(scroll,"Small sample. Upgrading analytics adds %d pairs per level." % analytics.scouting_sample_bonus)

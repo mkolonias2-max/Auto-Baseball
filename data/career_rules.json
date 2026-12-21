@@ -31,7 +31,8 @@
       "name": "Analytics Department",
       "cost": 140,
       "weeks": 2,
-      "scouting_sample_bonus": 3
+      "scouting_sample_bonus": 3,
+      "base_samples": 6
     },
     "medical": {
       "name": "Medical Department",

@@ -10,6 +10,7 @@ func _exercise() -> void:
 	root.add_child(game)
 	await _snap("menu")
 	_tap("Recruit operators")
+	await _snap("market")
 	_tap("Recruit recommended squad")
 	_tap("Open the draft room")
 	await _snap("draft")
