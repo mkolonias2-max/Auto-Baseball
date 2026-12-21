@@ -21,6 +21,10 @@ var target := Vector3.ZERO
 var showcase := false
 var wide := false
 var field_side := 1
+var muted := false
+var audio := preload("res://scenes/park_audio.gd").new()
+var played := false
+var cheered := false
 
 func _piece(parent: Node, pos: Vector3, dims: Vector3, paint: Color, shape: int = 0) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
@@ -88,6 +92,10 @@ func _figure(at: Vector3, side: int, role: String) -> Node3D:
 	return pawn
 
 func _ready() -> void:
+	if not showcase:
+		add_child(audio)
+	else:
+		audio.free()
 	stretch = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	world.own_world_3d = true
@@ -106,6 +114,7 @@ func _ready() -> void:
 	world.add_child(cam)
 	cam.current = true
 	_crowd()
+	_piece(world,Vector3(0,-0.36,-6),Vector3(100,0.2,70),Color("286850"))
 	for i: int in range(22):
 		_piece(world,Vector3(0,-0.12,11-i*1.35),Vector3(52,0.16,1.36),Color("339266") if i%2 else Color("2a855e"))
 	for s: float in [7.95,6.1]:
@@ -146,6 +155,8 @@ func _ready() -> void:
 ## Begin a visual pitch from simulation data.
 func deliver(event: Dictionary) -> void:
 	elapsed=0
+	played=false
+	cheered=false
 	play=event
 	if field_side != 1-int(event.side):
 		field_side=1-int(event.side)
@@ -177,9 +188,16 @@ func _process(delta: float) -> void:
 	var pitch_t: float = clampf((elapsed-0.13)/0.31,0,1)
 	var result: String = play.get("outcome","")
 	var fair: bool = result!="" and result not in ["WALK","HIT_BY_PITCH","STRIKEOUT"]
+	if not muted and not play.is_empty():
+		if not played and elapsed>=0.44:
+			played=true
+			audio.cue("crack" if fair else "foul" if play.result=="foul" else "mitt")
+		if not cheered and elapsed>=1.12 and play.get("runs",0)>0:
+			cheered=true
+			audio.cue("score")
 	var zoom: float = 1.0 if wide else smoothstep(0.0,0.34,t) if fair or result=="WALK" or result=="HIT_BY_PITCH" else 0.0
-	cam.position=Vector3(-1.48,1.78,7.63).lerp(Vector3(0,11.3,10.4),zoom)
-	cam.look_at(Vector3(-0.35,0.92,2.8).lerp(Vector3(0,0,-1.2),zoom))
+	cam.position=Vector3(1.33,1.61,7.6).lerp(Vector3(0,11.3,10.4),zoom)
+	cam.look_at(Vector3(-0.55,0.84,3.8).lerp(Vector3(0,0,-1.2),zoom))
 	gloves.C.visible=zoom>0.6
 	pitcher.rotation.x=sin(pitch_t*PI)*0.42
 	var wind: float=sin(PI*smoothstep(0.0,0.39,elapsed))
@@ -189,8 +207,9 @@ func _process(delta: float) -> void:
 	pitcher.get_node("Head").rotation.z=sin(clock*5)*0.08
 	hitter.get_node("Head").rotation.z=sin(clock*6)*0.11
 	var swing: float = smoothstep(0.33,0.51,elapsed) if fair or play.get("swing",false) else 0.0
-	hitter.rotation.y=1.35+swing*1.6
+	hitter.rotation.y=2.2-swing*1.35
 	hitter.get_node("Bat").rotation.z=0.4-2.0*swing
+	hitter.get_node("Bat").rotation.y=-1.52
 	hitter.visible=t<0.08 or not play.has("bases") or not play.batter_id in play.bases and result!="HOME_RUN"
 	ball.visible=not play.is_empty() and elapsed>=0.13 and (pitch_t<1 or (fair and t<0.92))
 	var contact := Vector3(0,0.67,5)
@@ -220,7 +239,7 @@ func _process(delta: float) -> void:
 			var progress: float=lerpf(start,end,t)
 			var n: int=floori(progress)
 			pawn.position=BASES[posmod(n,4)].lerp(BASES[(n+1)%4],progress-n)
-			pawn.rotation.y=PI*0.75+n*PI*0.5
+			pawn.rotation.y=PI*0.75+(n+1)*PI*0.5
 			pawn.get_node("Head").rotation.z=0.17*sin(clock*16)
 			if start!=end and t<1:
 				pawn.position.y=absf(sin(clock*15))*0.11

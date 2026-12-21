@@ -25,6 +25,7 @@ var log_view: RichTextLabel
 var diamond: Control
 var projection_id := 0
 var dual := false
+var silence := false
 var coverage: Label
 var speed: int = 1
 var next_play: float = 0.0
@@ -300,12 +301,13 @@ func _card_stats(player: Dictionary) -> String:
 func _choices(parent: Control, title: String, values: Array, current: int, change: Callable) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	parent.add_child(row)
-	var caption: Label = _label(row,title,22)
+	var caption: Label = _label(row,title,20)
 	caption.autowrap_mode = TextServer.AUTOWRAP_OFF
 	caption.custom_minimum_size.x = 174
 	var options := OptionButton.new()
 	options.fit_to_longest_item = false
 	options.clip_text = true
+	options.add_theme_font_size_override("font_size",18)
 	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	options.custom_minimum_size = Vector2(150,54)
 	for item: Variant in values:
@@ -366,7 +368,7 @@ func _lineup() -> void:
 	var selected: int = 0
 	for i: int in range(starters.size()):
 		var op: Dictionary = starters[i]
-		starter_names.append("%s · SP %d · load %.0f" % [op.name,career.position_rating(op,"SP"),op.fatigue])
+		starter_names.append("%s   %d" % [op.name,career.position_rating(op,"SP")])
 		if op.id == starter_id or (starter_id.is_empty() and op.id == default_pair[0]):
 			selected = i
 	starter_id = starters[selected].id
@@ -382,7 +384,7 @@ func _lineup() -> void:
 		var current_relief: String = relief_id if reliefs.any(func(op: Dictionary) -> bool: return op.id == relief_id) else preferred_relief
 		for i: int in range(reliefs.size()):
 			var op: Dictionary = reliefs[i]
-			relief_names.append("%s · RP %d · load %.0f" % [op.name,career.position_rating(op,"RP"),op.fatigue])
+			relief_names.append("%s   %d   /   %.0f" % [op.name,career.position_rating(op,"RP"),op.fatigue])
 			if op.id == current_relief:
 				relief_selected = i
 		relief_id = reliefs[relief_selected].id
@@ -461,18 +463,23 @@ func _play() -> void:
 	_reset("AUTO BASEBALL   /   LIVE AT THE PARK")
 	var controls := HBoxContainer.new()
 	view.add_child(controls)
-	_button(controls,"Pause",func() -> void: speed = 0)
-	_button(controls,"Live",func() -> void: speed = 1)
-	_button(controls,"Fast",func() -> void: speed = 12)
-	_button(controls,"Sim to final",func() -> void: speed = 300)
+	_button(controls,"Pause",func() -> void: speed = 0; diamond.set_process(false))
+	_button(controls,"Live",func() -> void: speed = 1; diamond.set_process(true))
+	_button(controls,"Fast",func() -> void: speed = 12; next_play=0; diamond.set_process(true))
+	_button(controls,"Sim to final",func() -> void: speed = 300; next_play=0; diamond.set_process(true))
 	_button(controls,"Camera",func() -> void: diamond.wide=not diamond.wide)
 	_button(controls,"Full field",func() -> void: log_view.visible=not log_view.visible)
+	var sound:=_button(controls,"Unmute" if silence else "Mute",func() -> void: silence=not silence)
+	sound.pressed.connect(func() -> void:
+		diamond.muted=silence
+		sound.text="Unmute" if silence else "Mute")
 	coverage=_label(view,"First pitch",20)
 	coverage.modulate=MINT
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	view.add_child(split)
 	diamond = Diamond.new()
+	diamond.muted=silence
 	diamond.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	diamond.size_flags_stretch_ratio=2.25
 	split.add_child(diamond)
@@ -805,6 +812,7 @@ func _rookies() -> void:
 			_menu())
 
 func _pitch(e: Dictionary) -> void:
+	diamond.muted=silence or speed>1
 	diamond.deliver(e)
 	coverage.text="%s   •   P%d     /     %s     •     %d B   %d S     /     %s" % [e.pitcher,e.count,e.batter,e.balls,e.strikes,str(e.result).replace("_"," ").to_upper()]
 	if e.result!="in_play":
@@ -818,6 +826,7 @@ func _review(e: Dictionary) -> void:
 	var replay:=Diamond.new()
 	replay.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	body.add_child(replay)
+	replay.muted=silence
 	replay.deliver(e)
 	replay.show_play(e)
 	var panel:=_scroll(body)
