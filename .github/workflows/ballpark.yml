@@ -1,0 +1,47 @@
+name: Ballpark Android
+on:
+  push:
+    branches: [ballpark-020]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Godot
+        run: |
+          base=https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable
+          curl -fLsS --retry 2 "$base"_linux.x86_64.zip -o /tmp/editor.zip
+          unzip -q /tmp/editor.zip -d /tmp
+          sudo install /tmp/Godot_v4.8-stable_linux.x86_64 /usr/local/bin/godot
+          curl -fLsS --retry 2 "$base"_export_templates.tpz -o /tmp/templates.zip
+          mkdir -p ~/.local/share/godot/export_templates/4.8.stable
+          unzip -joq /tmp/templates.zip 'templates/android*.apk' -d ~/.local/share/godot/export_templates/4.8.stable
+          godot --headless --editor --import
+      - name: Test
+        run: |
+          for f in tests/test_*.gd; do XDG_DATA_HOME=$(mktemp -d) godot --headless --script "$f"; done
+      - name: Package and verify
+        run: |
+          settings=$(find ~/.config/godot -name 'editor_settings*.tres' | head -1)
+          sed -i '/^export\/android\//d' "$settings"
+          sed -i '/^\[resource\]/a export/android/android_sdk_path = "'"$ANDROID_HOME"'"\nexport/android/java_sdk_path = "'"$JAVA_HOME_21_X64"'"' "$settings"
+          sed -i 's/package\/signed=true/package\/signed=false/' export_presets.cfg
+          godot --headless --export-release Android /tmp/game.apk
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/zipalign" -P 16 -f 4 /tmp/game.apk /tmp/aligned.apk
+          pass=$(openssl rand -hex 24)
+          keytool -genkeypair -keystore /tmp/build.p12 -alias preview -keyalg RSA -keysize 3072 -validity 10000 -storepass "$pass" -dname "CN=Auto Baseball Preview"
+          apk=Auto-Baseball-0.2.0.apk
+          "$tools/apksigner" sign --ks /tmp/build.p12 --ks-pass "pass:$pass" --out "$apk" /tmp/aligned.apk
+          "$tools/apksigner" verify --verbose "$apk"
+          "$tools/aapt" dump badging "$apk" | head -30
+          sha256sum "$apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Auto-Baseball
+          path: Auto-Baseball-0.2.0.apk
